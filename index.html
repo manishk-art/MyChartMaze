@@ -604,9 +604,11 @@
             renderStocks();
           }
         }, 65000);
-      } catch (e) {
-        statusEl.innerText = 'Could not auto-trigger scan — check GitHub Token Actions permission.';
-      }
+     } catch (e) {
+       statusEl.innerText = 'Sync error: ' + e.message;
+       console.error(e);
+     }
+
     }
 
     async function syncCustomTickerAndRefresh(symbol) {
