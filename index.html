@@ -356,7 +356,7 @@
       watchlists[listName] = list;
       saveWatchlists();
     }
-
+    
     function handleSearchBox() {
       const q = document.getElementById('searchInput').value.trim().toUpperCase();
       const dropdown = document.getElementById('searchDropdown');
@@ -368,16 +368,13 @@
       }
 
       const matches = (marketData.stocks || []).filter(s => s.symbol.includes(q)).slice(0, 8);
-      if (!matches.length) {
-        dropdown.classList.add('hidden');
-        return;
-      }
+      const exactInScanned = (marketData.stocks || []).some(s => s.symbol === q);
 
       const targetList = activeWatchlist === 'Top 200 (Default)'
         ? (Object.keys(watchlists).find(k => k !== 'Top 200 (Default)') || null)
         : activeWatchlist;
 
-      dropdown.innerHTML = matches.map(s => {
+      let html = matches.map(s => {
         const inList = targetList && (watchlists[targetList] || []).includes(s.symbol);
         return `
           <div class="p-2.5 flex items-center justify-between hover:bg-slate-800 text-xs">
@@ -389,8 +386,95 @@
           </div>
         `;
       }).join('');
+
+      // Allow adding ANY custom NSE ticker not in market_data.json
+      if (!exactInScanned && /^[A-Z0-9&-]{2,20}$/.test(q)) {
+        const inList = targetList && (watchlists[targetList] || []).includes(q);
+        html += `
+          <div class="p-2.5 flex items-center justify-between bg-slate-800/70 hover:bg-slate-800 text-xs">
+            <div onclick="loadChart('${q}'); document.getElementById('searchDropdown').classList.add('hidden');" class="cursor-pointer">
+              <span class="font-bold text-sky-400">${q}</span>
+              <span class="text-slate-400 ml-1">(Open NSE Chart)</span>
+            </div>
+            ${targetList ? `<button onclick="toggleStockInWatchlist('${q}', '${targetList.replace(/'/g, "\\'")}'); handleSearchBox();" class="${inList ? 'bg-rose-600/30 text-rose-300' : 'bg-emerald-600 text-white'} px-2 py-1 rounded font-semibold">${inList ? 'Remove' : '+ ' + targetList}</button>` : ''}
+          </div>
+        `;
+      }
+
+      if (!html) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      dropdown.innerHTML = html;
       dropdown.classList.remove('hidden');
     }
+
+    function renderStocks() {
+      const q = document.getElementById('searchInput').value.trim().toUpperCase();
+      const tbody = document.getElementById('stockTableBody');
+      tbody.innerHTML = '';
+
+      const allowedSymbols = watchlists[activeWatchlist];
+      const scannedMap = new Map((marketData.stocks || []).map(s => [s.symbol, s]));
+
+      // Build combined list (includes custom tickers added to a watchlist even if outside Top 200)
+      let sourceList = [];
+      if (allowedSymbols === null) {
+        sourceList = marketData.stocks || [];
+      } else {
+        sourceList = allowedSymbols.map(sym => scannedMap.get(sym) || {
+          symbol: sym,
+          close: null,
+          change_pct: null,
+          rel_vol: null,
+          rs_vs_nifty: null,
+          setups: ['Custom NSE Ticker']
+        });
+      }
+
+      const filtered = sourceList.filter(s => {
+        const matchText = s.symbol.includes(q);
+        const matchSetup = currentSetup === 'ALL' || (s.setups && s.setups.includes(currentSetup));
+        return matchText && matchSetup;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400 text-xs">No stocks match your current watchlist or filter. Use the search bar above to add any NSE stock!</td></tr>`;
+        return;
+      }
+
+      const targetList = activeWatchlist === 'Top 200 (Default)'
+        ? (Object.keys(watchlists).find(k => k !== 'Top 200 (Default)') || null)
+        : activeWatchlist;
+
+      filtered.forEach(s => {
+        const hasData = s.close !== null;
+        const chgColor = !hasData ? 'text-slate-500' : (s.change_pct >= 0 ? 'text-emerald-400' : 'text-rose-400');
+        const badges = (s.setups || []).map(tag => `<span class="bg-slate-800 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-xs mr-1">${tag}</span>`).join('');
+        const inTarget = targetList && (watchlists[targetList] || []).includes(s.symbol);
+        const tvUrl = `https://tradingview.com{encodeURIComponent(s.symbol)}`;
+
+        tbody.innerHTML += `
+          <tr onclick="loadChart('${s.symbol}')" class="hover:bg-slate-800/50 cursor-pointer transition">
+            <td class="p-3 font-bold">
+              <a href="${tvUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open ${s.symbol} chart on TradingView" class="text-white hover:text-sky-400 inline-flex items-center gap-1">
+                ${s.symbol} <span class="text-sky-400 text-xs">↗</span>
+              </a>
+            </td>
+            <td class="p-3">${hasData ? '₹' + s.close : '<span class="text-slate-500 text-xs">TV Chart</span>'}</td>
+            <td class="p-3 ${chgColor} font-medium">${hasData ? (s.change_pct > 0 ? '+' : '') + s.change_pct + '%' : '-'}</td>
+            <td class="p-3">${hasData ? s.rel_vol + 'x' : '-'}</td>
+            <td class="p-3 ${hasData && s.rs_vs_nifty >= 0 ? 'text-emerald-400' : 'text-slate-400'}">${hasData ? (s.rs_vs_nifty > 0 ? '+' : '') + s.rs_vs_nifty + '%' : '-'}</td>
+            <td class="p-3">${badges || '<span class="text-slate-500 text-xs">-</span>'}</td>
+            <td class="p-3 text-right" onclick="event.stopPropagation()">
+              ${targetList ? `<button onclick="toggleStockInWatchlist('${s.symbol}', '${targetList.replace(/'/g, "\\'")}')" class="text-xs px-2 py-1 rounded ${inTarget ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30' : 'bg-slate-800 text-emerald-400 hover:bg-slate-700'}">${inTarget ? '− Remove' : '+ Add'}</button>` : ''}
+            </td>
+          </tr>
+        `;
+      });
+    }
+
 
     function filterSetup(setup) {
       currentSetup = setup;
@@ -403,54 +487,6 @@
         }
       });
       renderStocks();
-    }
-
-    function renderStocks() {
-      const q = document.getElementById('searchInput').value.trim().toUpperCase();
-      const tbody = document.getElementById('stockTableBody');
-      tbody.innerHTML = '';
-
-      const allowedSymbols = watchlists[activeWatchlist];
-      const filtered = (marketData.stocks || []).filter(s => {
-        const matchList = allowedSymbols === null || allowedSymbols.includes(s.symbol);
-        const matchText = s.symbol.includes(q);
-        const matchSetup = currentSetup === 'ALL' || (s.setups && s.setups.includes(currentSetup));
-        return matchList && matchText && matchSetup;
-      });
-
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400 text-xs">No stocks match your current watchlist or filter. Use the search bar above to add stocks!</td></tr>`;
-        return;
-      }
-
-      const targetList = activeWatchlist === 'Top 200 (Default)'
-        ? (Object.keys(watchlists).find(k => k !== 'Top 200 (Default)') || null)
-        : activeWatchlist;
-
-      filtered.forEach(s => {
-        const chgColor = s.change_pct >= 0 ? 'text-emerald-400' : 'text-rose-400';
-        const badges = (s.setups || []).map(tag => `<span class="bg-slate-800 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-xs mr-1">${tag}</span>`).join('');
-        const inTarget = targetList && (watchlists[targetList] || []).includes(s.symbol);
-        const tvUrl = `https://tradingview.com{encodeURIComponent(s.symbol)}`;
-
-        tbody.innerHTML += `
-          <tr onclick="loadChart('${s.symbol}')" class="hover:bg-slate-800/50 cursor-pointer transition">
-            <td class="p-3 font-bold">
-              <a href="${tvUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open ${s.symbol} chart on TradingView" class="text-white hover:text-sky-400 inline-flex items-center gap-1">
-                ${s.symbol} <span class="text-sky-400 text-xs">↗</span>
-              </a>
-            </td>
-            <td class="p-3">₹${s.close}</td>
-            <td class="p-3 ${chgColor} font-medium">${s.change_pct > 0 ? '+' : ''}${s.change_pct}%</td>
-            <td class="p-3">${s.rel_vol}x</td>
-            <td class="p-3 ${s.rs_vs_nifty >= 0 ? 'text-emerald-400' : 'text-slate-400'}">${s.rs_vs_nifty > 0 ? '+' : ''}${s.rs_vs_nifty}%</td>
-            <td class="p-3">${badges || '<span class="text-slate-500 text-xs">-</span>'}</td>
-            <td class="p-3 text-right" onclick="event.stopPropagation()">
-              ${targetList ? `<button onclick="toggleStockInWatchlist('${s.symbol}', '${targetList.replace(/'/g, "\\'")}')" class="text-xs px-2 py-1 rounded ${inTarget ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30' : 'bg-slate-800 text-emerald-400 hover:bg-slate-700'}">${inTarget ? '− Remove' : '+ Add'}</button>` : ''}
-            </td>
-          </tr>
-        `;
-      });
     }
 
     function loadChart(symbol) {
