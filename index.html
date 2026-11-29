@@ -15,218 +15,373 @@
       --primary: #059669;
       --primary-hover: #047857;
       --primary-soft: #ecfdf5;
-      --blue: #0284c7;
-      --blue-soft: #e0f2fe;
+      --sky: #0284c7;
+      --sky-soft: #e0f2fe;
       --amber: #d97706;
       --amber-soft: #fef3c7;
-      --rose: #e11d48;
-      --rose-soft: #ffe4e6;
+      --rose: #dc2626;
+      --rose-soft: #fee2e2;
       --purple: #7c3aed;
-      --purple-soft: #ede9fe;
+      --purple-soft: #f3e8ff;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.5;
-    }
-
-    /* Login Overlay */
-    .login-overlay {
-      position: fixed; inset: 0; z-index: 100;
-      background: rgba(15, 23, 42, 0.75);
-      backdrop-filter: blur(4px);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
-    }
-    .login-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 32px; width: 100%; max-width: 380px;
-      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+      min-height: 100vh;
     }
     .hidden { display: none !important; }
+
+    /* Login Gate */
+    .login-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);
+    }
 
     /* Header */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-      position: sticky; top: 0; z-index: 20;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
-    .brand h1 { font-size: 20px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; }
-    .brand span.tag { font-size: 11px; background: var(--primary-soft); color: var(--primary); padding: 2px 8px; border-radius: 999px; font-weight: 700; }
-    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .brand { display: flex; align-items: center; gap: 0.5rem; }
+    .brand h1 { font-size: 1.25rem; font-weight: 800; color: var(--primary); letter-spacing: -0.02em; }
+    .brand-tag {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid #a7f3d0;
+    }
+    .sub-status { font-size: 0.75rem; color: var(--muted); margin-top: 0.15rem; }
 
-    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .tab-btn {
-      background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: all 0.15s;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
     }
     .tab-btn:hover { background: #e2e8f0; }
-    .tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    }
 
-    main { max-width: 1320px; margin: 0 auto; padding: 24px; }
+    main { max-width: 1360px; margin: 0 auto; padding: 1.5rem; }
 
     /* Breadth Cards */
     .breadth-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px; margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
     }
     .stat-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px 20px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-    .stat-card .label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-    .stat-card .val { font-size: 26px; font-weight: 800; margin-top: 4px; }
-
-    /* Cards & Controls */
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; margin-bottom: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
+    .stat-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .stat-val { font-size: 1.65rem; font-weight: 800; margin-top: 0.25rem; }
+
+    /* Cards & Toolbars */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      margin-bottom: 1.25rem;
+    }
     .toolbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
     }
-    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
 
+    /* Watchlist Pills */
     .wl-pill {
-      background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
-      padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: all 0.15s;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .wl-pill:hover { border-color: var(--primary); }
-    .wl-pill.active { background: var(--text); color: #ffffff; border-color: var(--text); }
+    .wl-pill:hover { border-color: #cbd5e1; background: #e2e8f0; }
+    .wl-pill.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
 
+    /* Setup Filter Pills */
     .setup-btn {
-      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
-      cursor: pointer; transition: all 0.15s;
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .setup-btn:hover { background: var(--surface-alt); color: var(--text); }
-    .setup-btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .setup-btn:hover { color: var(--text); background: #e2e8f0; }
+    .setup-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #6ee7b7;
+    }
 
+    /* Buttons */
     .btn {
-      padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
-      cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
       transition: all 0.15s;
     }
     .btn:hover { background: var(--surface-alt); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-danger { background: var(--rose-soft); color: var(--rose); border-color: #fecdd3; }
+    .btn-danger { background: var(--rose-soft); color: var(--rose); border-color: #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-add { background: var(--primary-soft); color: var(--primary); border-color: #a7f3d0; }
+    .btn-add:hover { background: #d1fae5; }
 
+    /* Search & Inputs */
+    .search-wrap { position: relative; }
     input, select {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 12px; border-radius: 8px; font-size: 13px; outline: none;
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 0.48rem 0.75rem;
+      font-size: 0.82rem;
+      outline: none;
     }
-    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(5,150,105,0.1); }
-
-    /* Search Autocomplete */
-    .search-wrap { position: relative; min-width: 260px; }
-    .search-wrap input { width: 100%; }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(5,150,105,0.12); }
     .search-dropdown {
-      position: absolute; top: 42px; right: 0; width: 320px; max-height: 280px; overflow-y: auto;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.12); z-index: 40;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 310px;
+      max-height: 280px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 24px -4px rgba(0,0,0,0.12);
+      z-index: 50;
     }
-    .search-item {
-      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--border); font-size: 13px;
+    .dropdown-item {
+      padding: 0.6rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--surface-alt);
+      font-size: 0.8rem;
     }
-    .search-item:last-child { border-bottom: none; }
-    .search-item:hover { background: var(--surface-alt); }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: var(--surface-alt); }
 
-    /* Screener Split Grid */
-    .screener-grid {
-      display: grid; grid-template-columns: 1.7fr 1fr; gap: 20px; align-items: start;
+    /* Screener Layout */
+    .screener-layout {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
     }
-    @media (max-width: 980px) {
-      .screener-grid { grid-template-columns: 1fr; }
+    @media (max-width: 1024px) {
+      .screener-layout { grid-template-columns: 1fr; }
     }
 
     /* Tables */
-    .table-wrap { overflow-x: auto; max-height: 600px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-    thead th {
-      background: var(--surface-alt); color: var(--muted); font-size: 11px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 14px;
-      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5;
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: auto;
+      max-height: 600px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    tbody td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    tbody tr { cursor: pointer; transition: background 0.12s; }
-    tbody tr:hover { background: #f8fafc; }
-    tbody tr.selected-row { background: var(--primary-soft); }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.83rem; }
+    thead th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.75rem 0.9rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td {
+      padding: 0.72rem 0.9rem;
+      border-bottom: 1px solid var(--surface-alt);
+      vertical-align: middle;
+    }
+    tbody tr:hover { background: #f8fafc; cursor: pointer; }
 
     /* Stock Symbol Pill Link */
-    .tv-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: var(--blue-soft); color: var(--blue);
-      font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 6px;
-      text-decoration: none; transition: all 0.15s;
+    .symbol-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--sky-soft);
+      color: var(--sky);
+      border: 1px solid #bae6fd;
+      padding: 0.22rem 0.6rem;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-decoration: none;
+      transition: all 0.15s;
     }
-    .tv-pill:hover { background: var(--blue); color: #ffffff; }
+    .symbol-link:hover {
+      background: var(--sky);
+      color: #ffffff;
+      border-color: var(--sky);
+    }
 
     /* Setup Badges */
-    .badge-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .badge-list { display: flex; flex-wrap: wrap; gap: 0.3rem; }
     .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 6px;
-      font-size: 11px; font-weight: 700; white-space: nowrap;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
     }
-    .badge-green { background: var(--primary-soft); color: var(--primary); }
-    .badge-blue { background: var(--blue-soft); color: var(--blue); }
-    .badge-amber { background: var(--amber-soft); color: var(--amber); }
-    .badge-purple { background: var(--purple-soft); color: var(--purple); }
-    .badge-gray { background: var(--surface-alt); color: var(--muted); }
-    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-stage2 { background: var(--primary-soft); color: var(--primary); border: 1px solid #a7f3d0; }
+    .badge-tight { background: var(--sky-soft); color: var(--sky); border: 1px solid #bae6fd; }
+    .badge-vol { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .badge-high { background: var(--purple-soft); color: var(--purple); border: 1px solid #ddd6fe; }
+    .badge-custom { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
 
-    .pos { color: var(--primary); font-weight: 700; }
-    .neg { color: var(--rose); font-weight: 700; }
+    /* Chart & Inspector Panel */
+    .inspector-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .metrics-mini {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin: 0.85rem 0;
+    }
+    .mini-box {
+      background: var(--surface-alt);
+      padding: 0.55rem 0.75rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .mini-box span { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+    .mini-box strong { font-size: 0.86rem; color: var(--text); }
 
-    /* Form Grid */
     .pos-form {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px; margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
     }
-
-    /* RRG Canvas Wrap */
-    .rrg-box {
-      background: #0f172a; border-radius: 14px; padding: 16px;
-      display: flex; justify-content: center; overflow-x: auto; margin-bottom: 20px;
-    }
+    .text-pos { color: var(--primary); font-weight: 700; }
+    .text-neg { color: var(--rose); font-weight: 700; }
+    .text-muted { color: var(--muted); }
   </style>
 </head>
 <body>
 
-  <!-- Optional Login Gate (Set AUTH_HASH in script to activate) -->
-  <div id="loginGate" class="login-overlay hidden">
+  <!-- OPTIONAL LOGIN GATE (Active only if AUTH_HASH is set in script) -->
+  <div id="loginGate" class="login-gate hidden">
     <div class="login-card">
-      <h2 style="color: var(--primary); font-size: 20px; font-weight: 800;">My ChartsMaze</h2>
-      <p style="color: var(--muted); font-size: 12px; margin-bottom: 20px;">Private NSE Analytics & Position Desk</p>
-      <form onsubmit="handleLogin(event)" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="brand" style="margin-bottom:0.25rem;">
+        <h1>My ChartsMaze</h1>
+        <span class="brand-tag">PRIVATE</span>
+      </div>
+      <p class="sub-status" style="margin-bottom:1.25rem;">Sign in to access your NSE Screener & Positions</p>
+      <form onsubmit="handleLogin(event)" style="display:flex;flex-direction:column;gap:0.85rem;">
         <div>
-          <label style="font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px;">Username</label>
-          <input id="loginUser" required type="text" style="width: 100%;" />
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:var(--muted);margin-bottom:0.25rem;">Username</label>
+          <input id="loginUser" required type="text" autocomplete="username" style="width:100%;" />
         </div>
         <div>
-          <label style="font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px;">Password</label>
-          <input id="loginPass" required type="password" style="width: 100%;" />
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:var(--muted);margin-bottom:0.25rem;">Password</label>
+          <input id="loginPass" required type="password" autocomplete="current-password" style="width:100%;" />
         </div>
-        <p id="loginError" class="hidden" style="color: var(--rose); font-size: 12px; font-weight: 600;">Invalid username or password.</p>
-        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px; font-size: 14px;">Unlock Dashboard</button>
+        <p id="loginError" class="hidden" style="font-size:0.78rem;color:var(--rose);font-weight:600;">Invalid username or password.</p>
+        <button type="submit" class="btn btn-primary" style="justify-content:center;padding:0.6rem;">Unlock Dashboard</button>
       </form>
     </div>
   </div>
 
-  <!-- Top Navbar -->
+  <!-- HEADER -->
   <header>
-    <div class="brand">
-      <h1>My ChartsMaze <span class="tag">NSE PRO</span></h1>
-      <p id="lastUpdated">Loading market data...</p>
+    <div>
+      <div class="brand">
+        <h1>My ChartsMaze</h1>
+        <span class="brand-tag">NSE PRO</span>
+      </div>
+      <div id="lastUpdated" class="sub-status">Loading market data...</div>
     </div>
     <nav>
       <button onclick="switchTab('screener')" id="tab-screener" class="tab-btn active">Stock Screener</button>
@@ -237,30 +392,30 @@
   </header>
 
   <main>
-    <!-- Market Breadth Bar -->
+    <!-- MARKET BREADTH BAR -->
     <div class="breadth-grid">
       <div class="stat-card">
-        <div class="label">Stocks Scanned</div>
-        <div id="b-total" class="val">-</div>
+        <div class="stat-label">Stocks Scanned</div>
+        <div id="b-total" class="stat-val">-</div>
       </div>
       <div class="stat-card">
-        <div class="label">Above 20 EMA</div>
-        <div id="b-20" class="val" style="color: var(--primary);">-</div>
+        <div class="stat-label">Above 20 EMA</div>
+        <div id="b-20" class="stat-val" style="color:var(--primary);">-</div>
       </div>
       <div class="stat-card">
-        <div class="label">Above 50 EMA</div>
-        <div id="b-50" class="val" style="color: var(--blue);">-</div>
+        <div class="stat-label">Above 50 EMA</div>
+        <div id="b-50" class="stat-val" style="color:var(--sky);">-</div>
       </div>
       <div class="stat-card">
-        <div class="label">Above 200 SMA</div>
-        <div id="b-200" class="val" style="color: var(--amber);">-</div>
+        <div class="stat-label">Above 200 SMA</div>
+        <div id="b-200" class="stat-val" style="color:var(--amber);">-</div>
       </div>
     </div>
 
     <!-- SECTION 1: STOCK SCREENER -->
     <section id="sec-screener">
       <!-- Watchlists Bar -->
-      <div class="card toolbar" style="padding: 14px 20px; margin-bottom: 14px;">
+      <div class="card toolbar">
         <div id="watchlistTabs" class="pill-group"></div>
         <div class="pill-group">
           <button onclick="createWatchlist()" class="btn btn-primary">+ New Watchlist</button>
@@ -268,8 +423,8 @@
         </div>
       </div>
 
-      <!-- Setup Filters & Search -->
-      <div class="card toolbar" style="padding: 14px 20px;">
+      <!-- Setup Filters + Search -->
+      <div class="card toolbar">
         <div class="pill-group">
           <button onclick="filterSetup('ALL')" class="setup-btn active">All Stocks</button>
           <button onclick="filterSetup('Stage 2 Uptrend')" class="setup-btn">Stage 2 Uptrend</button>
@@ -277,14 +432,15 @@
           <button onclick="filterSetup('Volume Breakout')" class="setup-btn">Volume Breakout</button>
           <button onclick="filterSetup('Near 52W High')" class="setup-btn">Near 52W High</button>
         </div>
+
         <div class="search-wrap">
-          <input id="searchInput" onkeyup="handleSearchBox()" onfocus="handleSearchBox()" type="text" placeholder="Search or add any NSE stock (e.g. HFCL)..." />
+          <input id="searchInput" onkeyup="handleSearchBox()" type="text" placeholder="Search or add NSE stock (e.g. HFCL)..." style="width:270px;" />
           <div id="searchDropdown" class="search-dropdown hidden"></div>
         </div>
       </div>
 
-      <!-- Table + Stock Technical Snapshot -->
-      <div class="screener-grid">
+      <div class="screener-layout">
+        <!-- Screener Table -->
         <div class="table-wrap">
           <table>
             <thead>
@@ -295,42 +451,37 @@
                 <th>Rel Vol</th>
                 <th>RS vs Nifty</th>
                 <th>Setups</th>
-                <th style="text-align: right;">Watchlist</th>
+                <th style="text-align:right;">Watchlist</th>
               </tr>
             </thead>
             <tbody id="stockTableBody"></tbody>
           </table>
         </div>
 
-        <!-- Selected Stock Technical Card -->
-        <div class="card" style="position: sticky; top: 88px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+        <!-- Stock Inspector & TradingView Launcher -->
+        <div class="inspector-card">
+          <div class="toolbar" style="margin-bottom:0.5rem;">
             <div>
-              <div style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Selected Stock</div>
-              <h3 id="detailSymbol" style="font-size: 20px; font-weight: 800;">RELIANCE</h3>
+              <span class="stat-label">Selected Stock</span>
+              <h2 id="inspSymbol" style="font-size:1.35rem;font-weight:800;">RELIANCE</h2>
             </div>
-            <a id="tvExternalLink" href="https://www.tradingview.com/chart/?symbol=NSE:RELIANCE" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration: none;">Open Chart on TradingView ↗</a>
+            <a id="tvExternalLink" href="https://www.tradingview.com/chart/?symbol=NSE:RELIANCE" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              Open Chart on TradingView ↗
+            </a>
           </div>
-          <div id="detailMetrics" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px;">
-            <div style="background: var(--surface-alt); padding: 10px; border-radius: 8px;">
-              <span style="color: var(--muted); font-size: 11px; display: block;">Close Price</span>
-              <strong id="d-close">-</strong>
-            </div>
-            <div style="background: var(--surface-alt); padding: 10px; border-radius: 8px;">
-              <span style="color: var(--muted); font-size: 11px; display: block;">52W High Dist</span>
-              <strong id="d-52w">-</strong>
-            </div>
-            <div style="background: var(--surface-alt); padding: 10px; border-radius: 8px;">
-              <span style="color: var(--muted); font-size: 11px; display: block;">10 / 20 EMA</span>
-              <strong id="d-ema1020">-</strong>
-            </div>
-            <div style="background: var(--surface-alt); padding: 10px; border-radius: 8px;">
-              <span style="color: var(--muted); font-size: 11px; display: block;">50 EMA / 200 SMA</span>
-              <strong id="d-ema50200">-</strong>
-            </div>
+
+          <div class="metrics-mini">
+            <div class="mini-box"><span>Close Price</span><strong id="inspClose">-</strong></div>
+            <div class="mini-box"><span>52W High Dist</span><strong id="insp52w">-</strong></div>
+            <div class="mini-box"><span>10 / 20 EMA</span><strong id="inspEmaShort">-</strong></div>
+            <div class="mini-box"><span>50 EMA / 200 SMA</span><strong id="inspEmaLong">-</strong></div>
           </div>
-          <div id="detailBadges" class="badge-wrap" style="margin-top: 14px;"></div>
-          <p style="font-size: 12px; color: var(--muted); margin-top: 14px;">Tip: Click any row to inspect moving averages, or click the blue symbol badge to launch full interactive charts on TradingView.</p>
+
+          <div id="inspBadges" class="badge-list" style="margin-bottom:0.85rem;"></div>
+
+          <p style="font-size:0.75rem;color:var(--muted);line-height:1.45;">
+            Tip: Click any row to inspect moving averages, or click the blue symbol badge to launch full interactive charts on TradingView.
+          </p>
         </div>
       </div>
     </section>
@@ -338,24 +489,24 @@
     <!-- SECTION 2: SECTOR RRG -->
     <section id="sec-rrg" class="hidden">
       <div class="card">
-        <div class="toolbar" style="margin-bottom: 16px;">
+        <div class="toolbar" style="margin-bottom:1rem;">
           <div>
-            <h2 style="font-size: 18px; font-weight: 800;">Relative Rotation Graph (RRG)</h2>
-            <p style="font-size: 12px; color: var(--muted);">Sector Trend (RS-Ratio) vs Momentum (RS-Momentum) benchmarked to Nifty 50 (100/100)</p>
+            <h2 style="font-size:1.1rem;font-weight:800;">Relative Rotation Graph (RRG)</h2>
+            <p class="sub-status">Sector Trend (RS-Ratio) & Momentum (RS-Momentum) relative to Nifty 50 (100/100 center)</p>
           </div>
-          <div class="pill-group" style="font-size: 12px; font-weight: 700;">
-            <span style="color: #0284c7;">● Improving</span>
-            <span style="color: #059669;">● Leading</span>
-            <span style="color: #d97706;">● Weakening</span>
-            <span style="color: #e11d48;">● Lagging</span>
+          <div class="pill-group" style="font-size:0.76rem;font-weight:700;">
+            <span style="color:#0284c7;">● Improving</span>
+            <span style="color:#059669;">● Leading</span>
+            <span style="color:#d97706;">● Weakening</span>
+            <span style="color:#dc2626;">● Lagging</span>
           </div>
         </div>
 
-        <div class="rrg-box">
-          <canvas id="rrgCanvas" width="880" height="500" style="max-width: 100%; height: auto;"></canvas>
+        <div style="width:100%;overflow-x:auto;display:flex;justify-content:center;background:#0f172a;border-radius:12px;padding:0.75rem;margin-bottom:1.25rem;">
+          <canvas id="rrgCanvas" width="860" height="480" style="max-width:100%;height:auto;"></canvas>
         </div>
 
-        <div class="table-wrap">
+        <div class="table-wrap" style="max-height:none;">
           <table>
             <thead>
               <tr>
@@ -374,9 +525,9 @@
     <!-- SECTION 3: IPO TRACKER -->
     <section id="sec-ipos" class="hidden">
       <div class="card">
-        <h2 style="font-size: 18px; font-weight: 800;">Live & Upcoming NSE IPOs</h2>
-        <p style="font-size: 12px; color: var(--muted); margin-bottom: 16px;">Automatically synced from NSE India public issue feeds.</p>
-        <div class="table-wrap">
+        <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:0.2rem;">Live & Upcoming NSE IPOs</h2>
+        <p class="sub-status" style="margin-bottom:1rem;">Automatically updated from NSE India public issue feeds.</p>
+        <div class="table-wrap" style="max-height:none;">
           <table>
             <thead>
               <tr>
@@ -398,19 +549,19 @@
     <!-- SECTION 4: POSITIONS & EXIT RULES -->
     <section id="sec-positions" class="hidden">
       <div class="card">
-        <div class="toolbar" style="margin-bottom: 16px;">
+        <div class="toolbar" style="margin-bottom:1rem;">
           <div>
-            <h2 style="font-size: 18px; font-weight: 800;">Position Logger & Moving Average Exit Alerts</h2>
-            <p style="font-size: 12px; color: var(--muted);">Auto-syncs with GitHub <code>positions.json</code> so your Telegram Watchdog Bot monitors your exit rules.</p>
+            <h2 style="font-size:1.1rem;font-weight:800;">Log Position & Auto-Sync Exit Alerts</h2>
+            <p class="sub-status">Changes automatically sync to GitHub <code>positions.json</code> for your Telegram Watchdog Bot.</p>
           </div>
           <div class="pill-group">
-            <span id="syncStatus" style="font-size: 12px; font-weight: 600; color: var(--muted);">Local Mode</span>
-            <button onclick="setGitHubToken()" class="btn">🔑 Set GitHub Auto-Sync Token</button>
+            <span id="syncStatus" class="sub-status">Checking GitHub sync...</span>
+            <button onclick="setGitHubToken()" class="btn">🔑 Set GitHub Token</button>
           </div>
         </div>
 
         <form onsubmit="addPosition(event)" class="pos-form">
-          <input id="posSymbol" required placeholder="Symbol (e.g. TRENT)" style="text-transform: uppercase;" />
+          <input id="posSymbol" required placeholder="Symbol (e.g. TRENT)" style="text-transform:uppercase;" />
           <input id="posEntry" required type="number" step="0.05" placeholder="Entry Price (₹)" />
           <input id="posQty" required type="number" placeholder="Quantity" />
           <select id="posRule">
@@ -421,10 +572,10 @@
             <option value="HARD_SL">Hard Stop-Loss Price (₹)</option>
           </select>
           <input id="posCustomVal" type="number" step="0.05" placeholder="Hard SL ₹ (optional)" />
-          <button type="submit" class="btn btn-primary">+ Add Position</button>
+          <button type="submit" class="btn btn-primary" style="justify-content:center;">+ Add & Sync</button>
         </form>
 
-        <div class="table-wrap">
+        <div class="table-wrap" style="max-height:none;">
           <table>
             <thead>
               <tr>
@@ -446,7 +597,7 @@
   </main>
 
   <script>
-    // Optional SHA-256 Login Hash (Leave empty '' to disable lock, or paste your 64-char hash)
+    // Optional SHA-256 Login Lock: Leave '' to keep open, or paste your 64-char SHA-256 hash
     const AUTH_HASH = '';
     const GH_OWNER = 'manishk-art';
     const GH_REPO = 'MyChartMaze';
@@ -454,13 +605,12 @@
 
     let marketData = { stocks: [], sector_rrg: [], ipos: [], market_breadth: {} };
     let currentSetup = 'ALL';
-    let selectedSymbol = 'RELIANCE';
     let watchlists = JSON.parse(localStorage.getItem('cm_watchlists') || '{"Top 200 (Default)": null, "Swing Focus": ["TRENT", "HAL", "BEL", "ZOMATO"]}');
     let activeWatchlist = 'Top 200 (Default)';
-    let positions = JSON.parse(localStorage.getItem('my_positions') || '[]');
+    let positions = [];
     let fileSha = null;
 
-    // Login logic
+    // Login Gate Logic
     async function sha256(text) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -481,7 +631,6 @@
       document.getElementById('loginGate').classList.remove('hidden');
     }
 
-    // Tabs
     function switchTab(tab) {
       ['screener', 'rrg', 'ipos', 'positions'].forEach(t => {
         document.getElementById('sec-' + t).classList.add('hidden');
@@ -492,10 +641,9 @@
       if (tab === 'rrg') drawRRGChart();
     }
 
-    // Breadth
     function renderBreadth() {
       const b = marketData.market_breadth || {};
-      document.getElementById('b-total').innerText = b.total_scanned || (marketData.stocks || []).length || 0;
+      document.getElementById('b-total').innerText = b.total_scanned || 0;
       document.getElementById('b-20').innerText = (b.above_20ema_pct || 0) + '%';
       document.getElementById('b-50').innerText = (b.above_50ema_pct || 0) + '%';
       document.getElementById('b-200').innerText = (b.above_200sma_pct || 0) + '%';
@@ -507,6 +655,7 @@
       renderWatchlistTabs();
       renderStocks();
     }
+
     function renderWatchlistTabs() {
       const container = document.getElementById('watchlistTabs');
       container.innerHTML = '';
@@ -516,13 +665,23 @@
         const btn = document.createElement('button');
         btn.className = 'wl-pill' + (isActive ? ' active' : '');
         btn.innerText = name + ' (' + count + ')';
-        btn.onclick = () => { activeWatchlist = name; renderWatchlistTabs(); renderStocks(); };
+        btn.onclick = () => selectWatchlist(name);
         container.appendChild(btn);
       });
       const delBtn = document.getElementById('deleteWlBtn');
-      if (activeWatchlist === 'Top 200 (Default)') delBtn.classList.add('hidden');
-      else delBtn.classList.remove('hidden');
+      if (activeWatchlist === 'Top 200 (Default)') {
+        delBtn.classList.add('hidden');
+      } else {
+        delBtn.classList.remove('hidden');
+      }
     }
+
+    function selectWatchlist(name) {
+      activeWatchlist = name;
+      renderWatchlistTabs();
+      renderStocks();
+    }
+
     function createWatchlist() {
       const name = prompt('Enter new watchlist name (e.g., Breakout Watch, IPO Plays):');
       if (!name || !name.trim()) return;
@@ -531,6 +690,7 @@
       activeWatchlist = clean;
       saveWatchlists();
     }
+
     function deleteCurrentWatchlist() {
       if (activeWatchlist === 'Top 200 (Default)') return;
       if (confirm('Delete watchlist "' + activeWatchlist + '"?')) {
@@ -539,24 +699,21 @@
         saveWatchlists();
       }
     }
-    function getTargetCustomList() {
-      if (activeWatchlist !== 'Top 200 (Default)') return activeWatchlist;
-      return Object.keys(watchlists).find(k => k !== 'Top 200 (Default)') || null;
-    }
+
     async function syncCustomTickerAndRefresh(symbol) {
       const token = localStorage.getItem('gh_pat');
+      const statusEl = document.getElementById('lastUpdated');
       if (!token) {
-        alert(`Added ${symbol} to watchlist! Tip: Set your GitHub Token in "My Positions & Exit Alerts" to auto-fetch live numbers for new stocks.`);
+        statusEl.innerText = 'Added ' + symbol + '. Set GitHub Token in Positions tab to auto-fetch live numbers.';
         return;
       }
 
-      const statusEl = document.getElementById('lastUpdated');
-      statusEl.innerText = `Syncing ${symbol} & triggering live data scan (~60s)...`;
+      statusEl.innerText = 'Syncing ' + symbol + ' & triggering live data scan (~65s)...';
+      const apiBase = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO;
 
       try {
-        // 1. Read current custom_tickers.json
-        const getRes = await fetch(`https://github.com/${GH_OWNER}/${GH_REPO}/contents/custom_tickers.json?t=${Date.now()}`, {
-          headers: { Authorization: `Bearer ${token}` }
+        const getRes = await fetch(apiBase + '/contents/custom_tickers.json?t=' + Date.now(), {
+          headers: { Authorization: 'Bearer ' + token }
         });
         let tickers = [];
         let sha = null;
@@ -569,105 +726,31 @@
         if (!tickers.includes(symbol)) {
           tickers.push(symbol);
           const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(tickers, null, 2))));
-          await fetch(`https://github.com/${GH_OWNER}/${GH_REPO}/contents/custom_tickers.json`, {
+          const putRes = await fetch(apiBase + '/contents/custom_tickers.json', {
             method: 'PUT',
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization: 'Bearer ' + token,
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-              message: `Add custom ticker ${symbol}`,
+              message: 'Add custom ticker ' + symbol,
               content: encoded,
               ...(sha ? { sha } : {})
             })
           });
+          if (!putRes.ok) throw new Error('GitHub Save HTTP ' + putRes.status);
         }
 
-        // 2. Trigger GitHub Actions workflow automatically
-        await fetch(`https://github.com/${GH_OWNER}/${GH_REPO}/actions/workflows/daily_scan.yml/dispatches`, {
+        const runRes = await fetch(apiBase + '/actions/workflows/daily_scan.yml/dispatches', {
           method: 'POST',
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: 'Bearer ' + token,
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({ ref: 'main' })
         });
+        if (!runRes.ok) throw new Error('Workflow Trigger HTTP ' + runRes.status);
 
-        // 3. Auto-reload market_data.json after 65 seconds
-        setTimeout(async () => {
-          const fresh = await fetch('./market_data.json?t=' + Date.now());
-          if (fresh.ok) {
-            marketData = await fresh.json();
-            document.getElementById('lastUpdated').innerText = 'Last Updated: ' + marketData.last_updated;
-            renderBreadth();
-            renderWatchlistTabs();
-            renderStocks();
-          }
-        }, 65000);
-     } catch (e) {
-       statusEl.innerText = 'Sync error: ' + e.message;
-       console.error(e);
-     }
-
-    }
-
-    async function syncCustomTickerAndRefresh(symbol) {
-      const token = localStorage.getItem('gh_pat');
-      const statusEl = document.getElementById('lastUpdated');
-      if (!token) {
-        statusEl.innerText = `Added ${symbol}. Set GitHub Token in Positions tab to auto-fetch live numbers.`;
-        return;
-      }
-
-      statusEl.innerText = `Syncing ${symbol} & triggering live data scan (~65s)...`;
-
-      try {
-        // 1. Read custom_tickers.json from GitHub
-        const getRes = await fetch(`https://github.com/${GH_OWNER}/${GH_REPO}/contents/custom_tickers.json?t=${Date.now()}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        let tickers = [];
-        let sha = null;
-        if (getRes.ok) {
-          const data = await getRes.json();
-          sha = data.sha;
-          tickers = JSON.parse(atob(data.content.replace(/\n/g, '')));
-        }
-
-        // 2. Append new symbol and save back to GitHub
-        if (!tickers.includes(symbol)) {
-          tickers.push(symbol);
-          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(tickers, null, 2))));
-          await fetch(`https://github.com/${GH_OWNER}/${GH_REPO}/contents/custom_tickers.json`, {
-            method: 'PUT',
-            headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              message: `Add custom ticker ${symbol}`,
-              content: encoded,
-              ...(sha ? { sha } : {})
-            })
-          });
-        }
-
-        // 3. Trigger Daily NSE Screener workflow automatically
-        const runRes = await fetch(`https://github.com/${GH_OWNER}/${GH_REPO}/actions/workflows/daily_scan.yml/dispatches`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ ref: 'main' })
-        });
-
-        if (!runRes.ok) {
-          statusEl.innerText = `Saved ${symbol}, but workflow trigger failed (check Actions permission on token).`;
-          return;
-        }
-
-        // 4. Auto-reload market_data.json after 65 seconds
         setTimeout(async () => {
           const fresh = await fetch('./market_data.json?t=' + Date.now());
           if (fresh.ok) {
@@ -679,7 +762,7 @@
           }
         }, 65000);
       } catch (e) {
-        statusEl.innerText = 'Error auto-syncing custom ticker.';
+        statusEl.innerText = 'Sync error: ' + e.message;
       }
     }
 
@@ -711,28 +794,30 @@
       }
     }
 
-
-    // Search Autocomplete
     function handleSearchBox() {
       const q = document.getElementById('searchInput').value.trim().toUpperCase();
       const dropdown = document.getElementById('searchDropdown');
       renderStocks();
+
       if (!q) {
         dropdown.classList.add('hidden');
         return;
       }
+
       const matches = (marketData.stocks || []).filter(s => s.symbol.includes(q)).slice(0, 8);
       const exactInScanned = (marketData.stocks || []).some(s => s.symbol === q);
-      const targetList = getTargetCustomList();
+      const targetList = activeWatchlist === 'Top 200 (Default)'
+        ? (Object.keys(watchlists).find(k => k !== 'Top 200 (Default)') || null)
+        : activeWatchlist;
 
       let html = matches.map(s => {
         const inList = targetList && (watchlists[targetList] || []).includes(s.symbol);
         return `
-          <div class="search-item">
+          <div class="dropdown-item">
             <div onclick="selectStock('${s.symbol}'); document.getElementById('searchDropdown').classList.add('hidden');" style="cursor:pointer;">
-              <strong>${s.symbol}</strong> <span style="color:var(--muted); margin-left:6px;">₹${s.close}</span>
+              <strong>${s.symbol}</strong> <span class="text-muted">₹${s.close}</span>
             </div>
-            ${targetList ? `<button onclick="toggleStockInWatchlist('${s.symbol}', '${targetList.replace(/'/g, "\'")}'); handleSearchBox();" class="btn ${inList ? 'btn-danger' : 'btn-primary'}" style="padding:4px 8px; font-size:11px;">${inList ? 'Remove' : '+ ' + targetList}</button>` : ''}
+            ${targetList ? `<button onclick="toggleStockInWatchlist('${s.symbol}', '${targetList.replace(/'/g, "\'")}'); handleSearchBox();" class="btn ${inList ? 'btn-danger' : 'btn-primary'}" style="padding:0.25rem 0.55rem;font-size:0.72rem;">${inList ? 'Remove' : '+ ' + targetList}</button>` : ''}
           </div>
         `;
       }).join('');
@@ -740,27 +825,23 @@
       if (!exactInScanned && /^[A-Z0-9&-]{2,20}$/.test(q)) {
         const inList = targetList && (watchlists[targetList] || []).includes(q);
         html += `
-          <div class="search-item" style="background: var(--surface-alt);">
+          <div class="dropdown-item" style="background:#f8fafc;">
             <div onclick="selectStock('${q}'); document.getElementById('searchDropdown').classList.add('hidden');" style="cursor:pointer;">
-              <strong style="color:var(--blue);">${q}</strong> <span style="color:var(--muted); font-size:11px;">(Custom NSE Ticker)</span>
+              <strong style="color:var(--sky);">${q}</strong> <span class="text-muted">(Custom NSE Ticker)</span>
             </div>
-            ${targetList ? `<button onclick="toggleStockInWatchlist('${q}', '${targetList.replace(/'/g, "\'")}'); handleSearchBox();" class="btn ${inList ? 'btn-danger' : 'btn-primary'}" style="padding:4px 8px; font-size:11px;">${inList ? 'Remove' : '+ ' + targetList}</button>` : ''}
+            ${targetList ? `<button onclick="toggleStockInWatchlist('${q}', '${targetList.replace(/'/g, "\'")}'); handleSearchBox();" class="btn ${inList ? 'btn-danger' : 'btn-primary'}" style="padding:0.25rem 0.55rem;font-size:0.72rem;">${inList ? 'Remove' : '+ ' + targetList}</button>` : ''}
           </div>
         `;
       }
 
-      if (!html) { dropdown.classList.add('hidden'); return; }
+      if (!html) {
+        dropdown.classList.add('hidden');
+        return;
+      }
       dropdown.innerHTML = html;
       dropdown.classList.remove('hidden');
     }
 
-    document.addEventListener('click', e => {
-      if (!e.target.closest('.search-wrap')) {
-        document.getElementById('searchDropdown').classList.add('hidden');
-      }
-    });
-
-    // Setup Filter & Table
     function filterSetup(setup) {
       currentSetup = setup;
       document.querySelectorAll('.setup-btn').forEach(btn => {
@@ -773,11 +854,11 @@
     }
 
     function getBadgeClass(tag) {
-      if (tag === 'Stage 2 Uptrend') return 'badge badge-green';
-      if (tag === 'Volume Breakout') return 'badge badge-blue';
-      if (tag === 'Tight Setup') return 'badge badge-purple';
-      if (tag === 'Near 52W High') return 'badge badge-amber';
-      return 'badge badge-gray';
+      if (tag === 'Stage 2 Uptrend') return 'badge badge-stage2';
+      if (tag === 'Tight Setup') return 'badge badge-tight';
+      if (tag === 'Volume Breakout') return 'badge badge-vol';
+      if (tag === 'Near 52W High') return 'badge badge-high';
+      return 'badge badge-custom';
     }
 
     function renderStocks() {
@@ -793,7 +874,12 @@
         sourceList = marketData.stocks || [];
       } else {
         sourceList = allowedSymbols.map(sym => scannedMap.get(sym) || {
-          symbol: sym, close: null, change_pct: null, rel_vol: null, rs_vs_nifty: null, setups: ['Custom NSE Ticker']
+          symbol: sym,
+          close: null,
+          change_pct: null,
+          rel_vol: null,
+          rs_vs_nifty: null,
+          setups: ['Custom NSE Ticker']
         });
       }
 
@@ -804,79 +890,76 @@
       });
 
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--muted);">No stocks match this watchlist or filter. Search any NSE symbol above to add it!</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="padding:2rem;text-align:center;color:var(--muted);">No stocks match this watchlist or setup filter. Use the search bar above to add stocks!</td></tr>';
         return;
       }
 
-      const targetList = getTargetCustomList();
+      const targetList = activeWatchlist === 'Top 200 (Default)'
+        ? (Object.keys(watchlists).find(k => k !== 'Top 200 (Default)') || null)
+        : activeWatchlist;
 
       filtered.forEach(s => {
         const hasData = s.close !== null;
-        const chgClass = !hasData ? '' : (s.change_pct >= 0 ? 'pos' : 'neg');
+        const chgClass = !hasData ? 'text-muted' : (s.change_pct >= 0 ? 'text-pos' : 'text-neg');
+        const rsClass = !hasData ? 'text-muted' : (s.rs_vs_nifty >= 0 ? 'text-pos' : 'text-neg');
         const badges = (s.setups || []).map(tag => `<span class="${getBadgeClass(tag)}">${tag}</span>`).join('');
         const inTarget = targetList && (watchlists[targetList] || []).includes(s.symbol);
-        const tvUrl = 'https://www.tradingview.com/chart/?symbol=NSE:' + s.symbol;
+        const tvUrl = 'https://www.tradingview.com/chart/?symbol=NSE:' + encodeURIComponent(s.symbol);
 
-        const tr = document.createElement('tr');
-        if (s.symbol === selectedSymbol) tr.classList.add('selected-row');
-        tr.onclick = () => selectStock(s.symbol);
-
-        tr.innerHTML = `
-          <td>
-            <a href="${tvUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="tv-pill" title="Open ${s.symbol} on TradingView">
-              ${s.symbol} ↗
-            </a>
-          </td>
-          <td><strong>${hasData ? '₹' + s.close : '-'}</strong></td>
-          <td class="${chgClass}">${hasData ? (s.change_pct > 0 ? '+' : '') + s.change_pct + '%' : '-'}</td>
-          <td>${hasData ? s.rel_vol + 'x' : '-'}</td>
-          <td class="${hasData && s.rs_vs_nifty >= 0 ? 'pos' : ''}">${hasData ? (s.rs_vs_nifty > 0 ? '+' : '') + s.rs_vs_nifty + '%' : '-'}</td>
-          <td><div class="badge-wrap">${badges || '<span style="color:var(--muted);">-</span>'}</div></td>
-          <td style="text-align: right;" onclick="event.stopPropagation()">
-            ${targetList ? `<button onclick="toggleStockInWatchlist('${s.symbol}', '${targetList.replace(/'/g, "\'")}')" class="btn ${inTarget ? 'btn-danger' : ''}" style="padding:4px 10px; font-size:11px;">${inTarget ? '− Remove' : '+ Add'}</button>` : ''}
-          </td>
+        tbody.innerHTML += `
+          <tr onclick="selectStock('${s.symbol}')">
+            <td>
+              <a href="${tvUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="symbol-link" title="Open ${s.symbol} chart on TradingView">
+                ${s.symbol} <span>↗</span>
+              </a>
+            </td>
+            <td style="font-weight:700;">${hasData ? '₹' + s.close : '-'}</td>
+            <td class="${chgClass}">${hasData ? (s.change_pct > 0 ? '+' : '') + s.change_pct + '%' : '-'}</td>
+            <td>${hasData ? s.rel_vol + 'x' : '-'}</td>
+            <td class="${rsClass}">${hasData ? (s.rs_vs_nifty > 0 ? '+' : '') + s.rs_vs_nifty + '%' : '-'}</td>
+            <td><div class="badge-list">${badges || '<span class="text-muted">-</span>'}</div></td>
+            <td style="text-align:right;" onclick="event.stopPropagation()">
+              ${targetList ? `<button onclick="toggleStockInWatchlist('${s.symbol}', '${targetList.replace(/'/g, "\'")}')" class="btn ${inTarget ? 'btn-danger' : 'btn-add'}" style="padding:0.25rem 0.6rem;font-size:0.74rem;">${inTarget ? '− Remove' : '+ Add'}</button>` : ''}
+            </td>
+          </tr>
         `;
-        tbody.appendChild(tr);
       });
     }
 
     function selectStock(symbol) {
-      selectedSymbol = symbol;
-      document.getElementById('detailSymbol').innerText = symbol;
-      document.getElementById('tvExternalLink').href = 'https://www.tradingview.com/chart/?symbol=NSE:' + symbol;
-
+      document.getElementById('inspSymbol').innerText = symbol;
+      document.getElementById('tvExternalLink').href = 'https://www.tradingview.com/chart/?symbol=NSE:' + encodeURIComponent(symbol);
       const s = (marketData.stocks || []).find(item => item.symbol === symbol);
       if (s) {
-        document.getElementById('d-close').innerText = '₹' + s.close + ' (' + (s.change_pct >= 0 ? '+' : '') + s.change_pct + '%)';
-        document.getElementById('d-52w').innerText = s.dist_52w_pct + '%';
-        document.getElementById('d-ema1020').innerText = '₹' + s.ema10 + ' / ₹' + s.ema20;
-        document.getElementById('d-ema50200').innerText = '₹' + s.ema50 + ' / ₹' + s.sma200;
-        document.getElementById('detailBadges').innerHTML = (s.setups || []).map(tag => `<span class="${getBadgeClass(tag)}">${tag}</span>`).join('');
+        document.getElementById('inspClose').innerText = '₹' + s.close + ' (' + (s.change_pct > 0 ? '+' : '') + s.change_pct + '%)';
+        document.getElementById('insp52w').innerText = s.dist_52w_pct + '%';
+        document.getElementById('inspEmaShort').innerText = '₹' + s.ema10 + ' / ₹' + s.ema20;
+        document.getElementById('inspEmaLong').innerText = '₹' + s.ema50 + ' / ₹' + s.sma200;
+        document.getElementById('inspBadges').innerHTML = (s.setups || []).map(tag => `<span class="${getBadgeClass(tag)}">${tag}</span>`).join('');
       } else {
-        document.getElementById('d-close').innerText = 'Custom Ticker';
-        document.getElementById('d-52w').innerText = '-';
-        document.getElementById('d-ema1020').innerText = '-';
-        document.getElementById('d-ema50200').innerText = '-';
-        document.getElementById('detailBadges').innerHTML = '<span class="badge badge-blue">Click Open Chart on TradingView ↗</span>';
+        document.getElementById('inspClose').innerText = 'Not in Top 200 scan';
+        document.getElementById('insp52w').innerText = '-';
+        document.getElementById('inspEmaShort').innerText = '-';
+        document.getElementById('inspEmaLong').innerText = '-';
+        document.getElementById('inspBadges').innerHTML = '<span class="badge badge-custom">Click button above to view full TradingView chart</span>';
       }
-      renderStocks();
     }
 
-    // 4-Quadrant Visual RRG Chart
+    // 4-Quadrant RRG Chart
     function drawRRGChart() {
       const canvas = document.getElementById('rrgCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const W = canvas.width;
       const H = canvas.height;
-      const pad = { top: 30, right: 30, bottom: 42, left: 52 };
+      const pad = { top: 28, right: 28, bottom: 40, left: 50 };
       const plotW = W - pad.left - pad.right;
       const plotH = H - pad.top - pad.bottom;
 
       const sectors = marketData.sector_rrg || [];
       let maxDev = 6;
       sectors.forEach(s => {
-        const pts = (s.tail && s.tail.length) ? s.tail : [{ x: s.rs_ratio, y: s.rs_momentum }];
+        const pts = s.tail && s.tail.length ? s.tail : [{ x: s.rs_ratio, y: s.rs_momentum }];
         pts.forEach(p => {
           maxDev = Math.max(maxDev, Math.abs(p.x - 100) + 1.5, Math.abs(p.y - 100) + 1.5);
         });
@@ -892,7 +975,6 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      // Quadrants
       const gImp = ctx.createLinearGradient(pad.left, pad.top, cx, cy);
       gImp.addColorStop(0, 'rgba(14, 116, 185, 0.55)');
       gImp.addColorStop(1, 'rgba(15, 23, 42, 0.25)');
@@ -917,7 +999,6 @@
       ctx.fillStyle = gWeak;
       ctx.fillRect(cx, cy, W - pad.right - cx, H - pad.bottom - cy);
 
-      // Grid & Ticks
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
       ctx.lineWidth = 1;
       ctx.fillStyle = '#94a3b8';
@@ -936,13 +1017,11 @@
         ctx.fillText(v, pad.left - 8, gy + 4);
       }
 
-      // Crosshairs
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, H - pad.bottom); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(W - pad.right, cy); ctx.stroke();
 
-      // Quadrant Titles
       ctx.font = 'bold 16px sans-serif';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
       ctx.textAlign = 'center';
@@ -953,19 +1032,20 @@
 
       ctx.font = '11px sans-serif';
       ctx.fillStyle = '#cbd5e1';
-      ctx.fillText('Jdk RS-Ratio (Trend)', pad.left + plotW / 2, H - 6);
+      ctx.fillText('JdK RS-Ratio (Trend)', pad.left + plotW / 2, H - 6);
       ctx.save();
-      ctx.translate(15, pad.top + plotH / 2);
+      ctx.translate(14, pad.top + plotH / 2);
       ctx.rotate(-Math.PI / 2);
-      ctx.fillText('Jdk RS-Momentum', 0, 0);
+      ctx.fillText('JdK RS-Momentum', 0, 0);
       ctx.restore();
 
       const colorMap = { Leading: '#22c55e', Improving: '#38bdf8', Weakening: '#facc15', Lagging: '#f87171' };
-
       sectors.forEach(sec => {
         const col = colorMap[sec.quadrant] || '#ffffff';
-        const rawPts = (sec.tail && sec.tail.length) ? sec.tail : [{ x: sec.rs_ratio, y: sec.rs_momentum }];
-        const pts = rawPts.map(p => ({ px: toX(p.x), py: toY(p.y) }));
+        const pts = (sec.tail && sec.tail.length ? sec.tail : [{ x: sec.rs_ratio, y: sec.rs_momentum }]).map(p => ({
+          px: toX(p.x),
+          py: toY(p.y)
+        }));
 
         if (pts.length > 1) {
           ctx.save();
@@ -975,9 +1055,7 @@
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.moveTo(pts[0].px, pts[0].py);
-          for (let i = 1; i < pts.length; i++) {
-            ctx.lineTo(pts[i].px, pts[i].py);
-          }
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].px, pts[i].py);
           ctx.stroke();
           ctx.restore();
 
@@ -1011,37 +1089,36 @@
       const tbody = document.getElementById('rrgTableBody');
       tbody.innerHTML = '';
       (marketData.sector_rrg || []).forEach(sec => {
-        const badgeCls = sec.quadrant === 'Leading' ? 'badge-green' : sec.quadrant === 'Improving' ? 'badge-blue' : sec.quadrant === 'Weakening' ? 'badge-amber' : 'badge-rose';
+        const qColor = sec.quadrant === 'Leading' ? 'var(--primary)' : sec.quadrant === 'Improving' ? 'var(--sky)' : sec.quadrant === 'Weakening' ? 'var(--amber)' : 'var(--rose)';
         tbody.innerHTML += `
           <tr>
-            <td><strong>${sec.sector}</strong></td>
+            <td style="font-weight:700;">${sec.sector}</td>
             <td>${sec.rs_ratio}</td>
             <td>${sec.rs_momentum}</td>
-            <td><span class="badge ${badgeCls}">${sec.quadrant}</span></td>
+            <td style="font-weight:800;color:${qColor};">${sec.quadrant}</td>
           </tr>
         `;
       });
     }
 
-    // IPOs
     function renderIPOs() {
       const tbody = document.getElementById('ipoTableBody');
       tbody.innerHTML = '';
       const list = marketData.ipos || [];
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--muted);">No active NSE IPOs found in current feed.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="padding:1.5rem;text-align:center;color:var(--muted);">No active NSE IPOs found in current feed.</td></tr>';
         return;
       }
       list.forEach(ipo => {
         tbody.innerHTML += `
           <tr>
-            <td><strong>${ipo.company || '-'}</strong></td>
+            <td style="font-weight:700;">${ipo.company || '-'}</td>
             <td>${ipo.symbol || '-'}</td>
-            <td><span class="badge badge-green">${ipo.status || '-'}</span></td>
+            <td class="text-pos">${ipo.status || '-'}</td>
             <td>${ipo.open_date || '-'}</td>
             <td>${ipo.close_date || '-'}</td>
             <td>${ipo.price_band || '-'}</td>
-            <td><strong>${ipo.subscription_times ? ipo.subscription_times + 'x' : '-'}</strong></td>
+            <td style="font-weight:700;">${ipo.subscription_times ? ipo.subscription_times + 'x' : '-'}</td>
           </tr>
         `;
       });
@@ -1051,40 +1128,42 @@
     async function loadPositionsFromGitHub() {
       const statusEl = document.getElementById('syncStatus');
       const token = localStorage.getItem('gh_pat');
-      if (!token) {
-        statusEl.innerText = 'Local Browser Storage (Set token to auto-sync GitHub)';
-        renderPositions();
-        return;
-      }
+      const apiBase = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO;
       try {
-        const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_PATH}?t=${Date.now()}`, {
-          headers: { Authorization: 'Bearer ' + token }
-        });
+        const headers = token ? { Authorization: 'Bearer ' + token } : {};
+        const res = await fetch(apiBase + '/contents/' + GH_PATH + '?t=' + Date.now(), { headers });
         if (res.ok) {
           const data = await res.json();
           fileSha = data.sha;
           positions = JSON.parse(atob(data.content.replace(/\n/g, '')));
-          localStorage.setItem('my_positions', JSON.stringify(positions));
-          statusEl.innerHTML = '<span style="color:var(--primary);">● GitHub Auto-Sync Connected</span>';
+          statusEl.innerHTML = token
+            ? '<span style="color:var(--primary);font-weight:700;">● Auto-Sync Connected</span>'
+            : '<span style="color:var(--amber);font-weight:600;">● Read-Only (Set GitHub Token to auto-save)</span>';
         }
       } catch (e) {
-        statusEl.innerText = 'GitHub Sync Offline';
+        statusEl.innerText = 'Could not load positions.json';
       }
       renderPositions();
     }
 
     async function savePositionsToGitHub() {
-      localStorage.setItem('my_positions', JSON.stringify(positions));
       const token = localStorage.getItem('gh_pat');
       const statusEl = document.getElementById('syncStatus');
-      if (!token) return;
-      statusEl.innerHTML = '<span style="color:var(--blue);">Syncing to GitHub...</span>';
+      if (!token) {
+        alert('Please click "🔑 Set GitHub Token" first so your website can save directly to GitHub.');
+        return;
+      }
+      statusEl.innerHTML = '<span style="color:var(--sky);font-weight:600;">Saving to GitHub...</span>';
       const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(positions, null, 2))));
-      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_PATH}`, {
+      const apiBase = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO;
+      const res = await fetch(apiBase + '/contents/' + GH_PATH, {
         method: 'PUT',
-        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({
-          message: 'Update positions.json from MyChartMaze',
+          message: 'Update positions.json from MyChartMaze dashboard',
           content: encoded,
           sha: fileSha
         })
@@ -1092,9 +1171,9 @@
       if (res.ok) {
         const updated = await res.json();
         fileSha = updated.content.sha;
-        statusEl.innerHTML = '<span style="color:var(--primary);">✓ Synced to GitHub!</span>';
+        statusEl.innerHTML = '<span style="color:var(--primary);font-weight:700;">✓ Saved to GitHub!</span>';
       } else {
-        statusEl.innerHTML = '<span style="color:var(--rose);">Sync failed — check token</span>';
+        statusEl.innerHTML = '<span style="color:var(--rose);font-weight:700;">Save failed (HTTP ' + res.status + ') — check token permissions</span>';
       }
     }
 
@@ -1130,7 +1209,7 @@
       const tbody = document.getElementById('posTableBody');
       tbody.innerHTML = '';
       if (!positions.length) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--muted);">No open positions logged yet. Add your first holding above!</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="padding:1.5rem;text-align:center;color:var(--muted);">No positions logged yet. Add your first holding above!</td></tr>';
         return;
       }
       positions.forEach((p, idx) => {
@@ -1154,14 +1233,14 @@
 
         tbody.innerHTML += `
           <tr>
-            <td><strong>${p.symbol}</strong></td>
+            <td style="font-weight:700;">${p.symbol}</td>
             <td>₹${p.entry}</td>
             <td>₹${cmp}</td>
             <td>${p.qty}</td>
-            <td class="${pnl >= 0 ? 'pos' : 'neg'}">₹${pnl} (${pnlPct}%)</td>
+            <td class="${pnl >= 0 ? 'text-pos' : 'text-neg'}">₹${pnl} (${pnlPct}%)</td>
             <td>${ruleLabel}</td>
-            <td>${breached ? '<span class="badge badge-rose">EXIT TRIGGERED</span>' : '<span class="badge badge-green">SAFE</span>'}</td>
-            <td><button onclick="removePosition(${idx})" class="btn btn-danger" style="padding:4px 8px; font-size:11px;">Remove</button></td>
+            <td>${breached ? '<span class="badge" style="background:var(--rose-soft);color:var(--rose);">EXIT TRIGGERED</span>' : '<span class="badge badge-stage2">SAFE</span>'}</td>
+            <td><button onclick="removePosition(${idx})" class="btn btn-danger" style="padding:0.25rem 0.6rem;font-size:0.74rem;">Remove</button></td>
           </tr>
         `;
       });
@@ -1171,15 +1250,18 @@
       try {
         const res = await fetch('./market_data.json?t=' + Date.now());
         marketData = await res.json();
-        document.getElementById('lastUpdated').innerText = 'Last Updated: ' + (marketData.last_updated || 'Just now');
+        document.getElementById('lastUpdated').innerText = 'Last Updated: ' + marketData.last_updated;
         renderBreadth();
         renderWatchlistTabs();
-        selectStock((marketData.stocks && marketData.stocks[0]) ? marketData.stocks[0].symbol : 'RELIANCE');
+        renderStocks();
         renderRRG();
         renderIPOs();
         await loadPositionsFromGitHub();
+        if (marketData.stocks && marketData.stocks.length) {
+          selectStock(marketData.stocks[0].symbol);
+        }
       } catch (e) {
-        document.getElementById('lastUpdated').innerText = 'Error loading market_data.json — run GitHub Action first.';
+        document.getElementById('lastUpdated').innerText = 'Error loading market_data.json';
       }
     }
 
