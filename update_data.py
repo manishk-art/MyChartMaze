@@ -7,23 +7,22 @@ import pandas as pd
 import requests
 import yfinance as yf
 
+
 def get_nse_universe():
-    """Fetches Nifty 200 constituents + user's custom_tickers.json."""
+    """Fetches Nifty 200 constituents from open mirror + user's custom_tickers.json."""
     symbols = set()
 
-    # 1. Load user's custom tickers added from the website
     if os.path.exists("custom_tickers.json"):
         try:
             with open("custom_tickers.json", "r") as f:
                 custom = json.load(f)
                 for s in custom:
-                    clean = s.strip().upper()
+                    clean = str(s).strip().upper()
                     if clean:
                         symbols.add(clean if clean.endswith(".NS") else f"{clean}.NS")
         except Exception as e:
             print(f"Note reading custom_tickers.json: {e}")
 
-    # 2. Fetch Nifty 200 from unblocked GitHub mirror (with NSE fallback)
     urls = [
         "https://githubusercontent.com",
         "https://nseindia.com"
@@ -35,17 +34,21 @@ def get_nse_universe():
             if res.status_code == 200 and "Symbol" in res.text:
                 df = pd.read_csv(io.StringIO(res.text))
                 for s in df["Symbol"].dropna():
-                    symbols.add(f"{s.strip().upper()}.NS")
+                    symbols.add(f"{str(s).strip().upper()}.NS")
                 if len(symbols) >= 150:
                     print(f"Loaded {len(symbols)} total NSE stocks.")
                     return sorted(list(symbols))
         except Exception:
             continue
 
+    fallback = [
+        "RELIANCE.NS"
+    ]
+    symbols.update(fallback)
     return sorted(list(symbols))
 
-NSE_STOCKS = get_nse_universe()
 
+NSE_STOCKS = get_nse_universe()
 
 SECTORS = {
     "Nifty Auto": "^CNXAUTO",
@@ -69,11 +72,13 @@ SECTORS = {
     "Nifty Smallcap 100": "^CNXSC"
 }
 
+
 def run_screener():
-    print("Downloading NSE data...")
+    print(f"Downloading NSE data for {len(NSE_STOCKS)} stocks...")
     nifty = yf.download("^NSEI", period="1y", progress=False)
     if isinstance(nifty.columns, pd.MultiIndex):
         nifty.columns = nifty.columns.get_level_values(0)
+    nifty = nifty.dropna()
     nifty_ret_3m = (nifty["Close"].iloc[-1] / nifty["Close"].iloc[-63] - 1) * 100
 
     data = yf.download(NSE_STOCKS, period="1y", group_by="ticker", progress=False)
@@ -83,34 +88,35 @@ def run_screener():
     for ticker in NSE_STOCKS:
         try:
             df = data[ticker].dropna()
-            if len(df) < 200:
+            if len(df) < 65:
                 continue
             valid_count += 1
 
-            close = df["Close"].iloc[-1]
-            prev_close = df["Close"].iloc[-2]
+            close = float(df["Close"].iloc[-1])
+            prev_close = float(df["Close"].iloc[-2])
             pct_change = ((close - prev_close) / prev_close) * 100
 
-            ema10 = df["Close"].ewm(span=10, adjust=False).mean().iloc[-1]
-            ema20 = df["Close"].ewm(span=20, adjust=False).mean().iloc[-1]
-            ema50 = df["Close"].ewm(span=50, adjust=False).mean().iloc[-1]
-            sma200 = df["Close"].rolling(200).mean().iloc[-1]
+            ema10 = float(df["Close"].ewm(span=10, adjust=False).mean().iloc[-1])
+            ema20 = float(df["Close"].ewm(span=20, adjust=False).mean().iloc[-1])
+            ema50 = float(df["Close"].ewm(span=50, adjust=False).mean().iloc[-1])
+            sma200 = float(df["Close"].rolling(200).mean().iloc[-1]) if len(df) >= 200 else ema50
 
-            if close > ema20: above_20 += 1
-            if close > ema50: above_50 += 1
-            if close > sma200: above_200 += 1
+            if close > ema20:
+                above_20 += 1
+            if close > ema50:
+                above_50 += 1
+            if close > sma200:
+                above_200 += 1
 
-            vol = df["Volume"].iloc[-1]
-            avg_vol20 = df["Volume"].rolling(20).mean().iloc[-1]
-            rel_vol = round(vol / avg_vol20, 2) if avg_vol20 > 0 else 0
+            vol = float(df["Volume"].iloc[-1])
+            avg_vol20 = float(df["Volume"].rolling(20).mean().iloc[-1])
+            rel_vol = round(vol / avg_vol20, 2) if avg_vol20 > 0 else 0.0
 
-            # Tightness (5-day range %) & 52-week high proximity
-            high_52w = df["High"].rolling(252, min_periods=1).max().iloc[-1]
+            high_52w = float(df["High"].rolling(252, min_periods=1).max().iloc[-1])
             dist_52w = round(((close - high_52w) / high_52w) * 100, 2)
-            range_5d = ((df["High"].iloc[-5:].max() - df["Low"].iloc[-5:].min()) / close) * 100
+            range_5d = ((float(df["High"].iloc[-5:].max()) - float(df["Low"].iloc[-5:].min())) / close) * 100
 
-            # Relative Strength vs Nifty (3-month)
-            stock_ret_3m = (close / df["Close"].iloc[-63] - 1) * 100
+            stock_ret_3m = (close / float(df["Close"].iloc[-63]) - 1) * 100
             rs_score = round(stock_ret_3m - nifty_ret_3m, 2)
 
             setups = []
@@ -125,15 +131,15 @@ def run_screener():
 
             results.append({
                 "symbol": ticker.replace(".NS", ""),
-                "close": round(float(close), 2),
-                "change_pct": round(float(pct_change), 2),
-                "ema10": round(float(ema10), 2),
-                "ema20": round(float(ema20), 2),
-                "ema50": round(float(ema50), 2),
-                "sma200": round(float(sma200), 2),
-                "rel_vol": float(rel_vol),
-                "dist_52w_pct": float(dist_52w),
-                "rs_vs_nifty": float(rs_score),
+                "close": round(close, 2),
+                "change_pct": round(pct_change, 2),
+                "ema10": round(ema10, 2),
+                "ema20": round(ema20, 2),
+                "ema50": round(ema50, 2),
+                "sma200": round(sma200, 2),
+                "rel_vol": rel_vol,
+                "dist_52w_pct": dist_52w,
+                "rs_vs_nifty": rs_score,
                 "setups": setups
             })
         except Exception as e:
@@ -146,8 +152,6 @@ def run_screener():
         "above_200sma_pct": round((above_200 / valid_count) * 100, 1) if valid_count else 0,
     }
 
-    # Sector Rotation metrics (RS-Ratio & Momentum approximation)
-    # Sector Rotation metrics (JdK RS-Ratio & Momentum with 5-point trailing tails)
     sector_rrg = []
     for name, sym in SECTORS.items():
         try:
@@ -165,7 +169,6 @@ def run_screener():
             rs_ratio_series = (rs_line / rs_line.rolling(50).mean()) * 100
             rs_mom_series = (rs_ratio_series / rs_ratio_series.shift(10)) * 100
 
-            # Sample 5 points spaced 5 trading days apart for smooth trailing tails
             tail = []
             for offset in [-20, -15, -10, -5, -1]:
                 r_val = float(rs_ratio_series.iloc[offset])
@@ -197,6 +200,33 @@ def run_screener():
         except Exception as e:
             print(f"Skipping sector {name}: {e}")
 
+    return results, breadth, sector_rrg
+
+
+def fetch_ipos():
+    print("Fetching NSE IPO data...")
+    headers = {"User-Agent": "Mozilla/5.0"}
+    ipos = []
+    try:
+        session = requests.Session()
+        session.get("https://nseindia.com", headers=headers, timeout=10)
+        res = session.get("https://nseindia.com/api/ipo-current-issue", headers=headers, timeout=10)
+        if res.status_code == 200:
+            for item in res.json():
+                ipos.append({
+                    "company": item.get("companyName"),
+                    "symbol": item.get("symbol"),
+                    "status": item.get("status"),
+                    "open_date": item.get("issueStartDate"),
+                    "close_date": item.get("issueEndDate"),
+                    "price_band": item.get("priceBand"),
+                    "subscription_times": item.get("noOfTime")
+                })
+    except Exception as e:
+        print(f"NSE IPO fetch note: {e}")
+    return ipos
+
+
 if __name__ == "__main__":
     stocks, breadth, sectors = run_screener()
     ipos = fetch_ipos()
@@ -211,4 +241,4 @@ if __name__ == "__main__":
 
     with open("market_data.json", "w") as f:
         json.dump(output, f, indent=2)
-    print("Saved market_data.json successfully!")
+    print(f"Saved market_data.json with {len(stocks)} stocks and {len(sectors)} sectors!")
