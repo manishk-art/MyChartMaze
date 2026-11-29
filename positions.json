@@ -1,9 +1,9 @@
 [
   {
     "symbol": "RELIANCE",
-    "entry": 1300,
+    "entry": 1500,
     "qty": 10,
-    "rule": "EMA_10",
-    "custom_val": 99999
+    "rule": "EMA_20",
+    "custom_val": 1400
   }
 ]
