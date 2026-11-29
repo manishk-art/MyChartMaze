@@ -609,6 +609,78 @@
       }
     }
 
+    async function syncCustomTickerAndRefresh(symbol) {
+      const token = localStorage.getItem('gh_pat');
+      const statusEl = document.getElementById('lastUpdated');
+      if (!token) {
+        statusEl.innerText = `Added ${symbol}. Set GitHub Token in Positions tab to auto-fetch live numbers.`;
+        return;
+      }
+
+      statusEl.innerText = `Syncing ${symbol} & triggering live data scan (~65s)...`;
+
+      try {
+        // 1. Read custom_tickers.json from GitHub
+        const getRes = await fetch(`https://github.com{GH_OWNER}/${GH_REPO}/contents/custom_tickers.json?t=${Date.now()}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        let tickers = [];
+        let sha = null;
+        if (getRes.ok) {
+          const data = await getRes.json();
+          sha = data.sha;
+          tickers = JSON.parse(atob(data.content.replace(/\n/g, '')));
+        }
+
+        // 2. Append new symbol and save back to GitHub
+        if (!tickers.includes(symbol)) {
+          tickers.push(symbol);
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(tickers, null, 2))));
+          await fetch(`https://github.com{GH_OWNER}/${GH_REPO}/contents/custom_tickers.json`, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Add custom ticker ${symbol}`,
+              content: encoded,
+              ...(sha ? { sha } : {})
+            })
+          });
+        }
+
+        // 3. Trigger Daily NSE Screener workflow automatically
+        const runRes = await fetch(`https://github.com{GH_OWNER}/${GH_REPO}/actions/workflows/daily_scan.yml/dispatches`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ ref: 'main' })
+        });
+
+        if (!runRes.ok) {
+          statusEl.innerText = `Saved ${symbol}, but workflow trigger failed (check Actions permission on token).`;
+          return;
+        }
+
+        // 4. Auto-reload market_data.json after 65 seconds
+        setTimeout(async () => {
+          const fresh = await fetch('./market_data.json?t=' + Date.now());
+          if (fresh.ok) {
+            marketData = await fresh.json();
+            statusEl.innerText = 'Last Updated: ' + marketData.last_updated;
+            renderBreadth();
+            renderWatchlistTabs();
+            renderStocks();
+          }
+        }, 65000);
+      } catch (e) {
+        statusEl.innerText = 'Error auto-syncing custom ticker.';
+      }
+    }
+
     async function toggleStockInWatchlist(symbol, targetList = null) {
       let listName = targetList || activeWatchlist;
       if (listName === 'Top 200 (Default)') {
@@ -617,7 +689,7 @@
           alert('Create a custom watchlist first using "+ New Watchlist"!');
           return;
         }
-        listName = customLists;
+        listName = customLists[0];
       }
       const list = watchlists[listName] || [];
       const idx = list.indexOf(symbol);
@@ -631,12 +703,12 @@
       watchlists[listName] = list;
       saveWatchlists();
 
-      // If adding a ticker not yet in market_data.json, auto-fetch its data via GitHub Actions
       const alreadyScanned = (marketData.stocks || []).some(s => s.symbol === symbol);
       if (isAdding && !alreadyScanned) {
         await syncCustomTickerAndRefresh(symbol);
       }
     }
+
 
     // Search Autocomplete
     function handleSearchBox() {
