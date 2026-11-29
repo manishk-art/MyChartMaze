@@ -453,7 +453,7 @@
         const chgColor = !hasData ? 'text-slate-500' : (s.change_pct >= 0 ? 'text-emerald-400' : 'text-rose-400');
         const badges = (s.setups || []).map(tag => `<span class="bg-slate-800 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-xs mr-1">${tag}</span>`).join('');
         const inTarget = targetList && (watchlists[targetList] || []).includes(s.symbol);
-        const tvUrl = `https://tradingview.com{encodeURIComponent(s.symbol)}`;
+        const tvUrl = "https://in.tradingview.com/symbols/" + s.symbol;
 
         tbody.innerHTML += `
           <tr onclick="loadChart('${s.symbol}')" class="hover:bg-slate-800/50 cursor-pointer transition">
@@ -491,7 +491,7 @@
 
     function loadChart(symbol) {
       document.getElementById('chartTitle').innerText = 'Chart: ' + symbol;
-      document.getElementById('tvExternalLink').href = `https://tradingview.com{encodeURIComponent(symbol)}`;
+      document.getElementById('tvExternalLink').href = "https://in/tradingview.com" + symbol;
       document.getElementById('tv_chart_container').innerHTML = '';
       new TradingView.widget({
         autosize: true,
