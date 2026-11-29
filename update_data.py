@@ -228,18 +228,104 @@ def fetch_ipos():
     return ipos
 
 
-if __name__ == "__main__":
-    stocks, breadth, sectors = run_screener()
-    ipos = fetch_ipos()
+def update_single_stock(symbol):
+    """Fast-path: scans only 1 stock and merges it into existing market_data.json."""
+    clean = symbol.strip().upper().replace(".NS", "")
+    ticker = f"{clean}.NS"
+    print(f"Fast single-stock scan for {ticker}...")
 
-    output = {
-        "last_updated": datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
-        "market_breadth": breadth,
-        "sector_rrg": sectors,
-        "stocks": stocks,
-        "ipos": ipos
+    nifty = yf.download("^NSEI", period="1y", progress=False)
+    if isinstance(nifty.columns, pd.MultiIndex):
+        nifty.columns = nifty.columns.get_level_values(0)
+    nifty = nifty.dropna()
+    nifty_ret_3m = (nifty["Close"].iloc[-1] / nifty["Close"].iloc[-63] - 1) * 100
+
+    df = yf.download(ticker, period="1y", progress=False)
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
+    df = df.dropna()
+    if len(df) < 65:
+        print(f"Insufficient data for {ticker}")
+        return
+
+    close = float(df["Close"].iloc[-1])
+    prev_close = float(df["Close"].iloc[-2])
+    pct_change = ((close - prev_close) / prev_close) * 100
+    ema10 = float(df["Close"].ewm(span=10, adjust=False).mean().iloc[-1])
+    ema20 = float(df["Close"].ewm(span=20, adjust=False).mean().iloc[-1])
+    ema50 = float(df["Close"].ewm(span=50, adjust=False).mean().iloc[-1])
+    sma200 = float(df["Close"].rolling(200).mean().iloc[-1]) if len(df) >= 200 else ema50
+
+    vol = float(df["Volume"].iloc[-1])
+    avg_vol20 = float(df["Volume"].rolling(20).mean().iloc[-1])
+    rel_vol = round(vol / avg_vol20, 2) if avg_vol20 > 0 else 0.0
+
+    high_52w = float(df["High"].rolling(252, min_periods=1).max().iloc[-1])
+    dist_52w = round(((close - high_52w) / high_52w) * 100, 2)
+    range_5d = ((float(df["High"].iloc[-5:].max()) - float(df["Low"].iloc[-5:].min())) / close) * 100
+    stock_ret_3m = (close / float(df["Close"].iloc[-63]) - 1) * 100
+    rs_score = round(stock_ret_3m - nifty_ret_3m, 2)
+
+    setups = []
+    if close > ema20 > ema50 > sma200:
+        setups.append("Stage 2 Uptrend")
+    if range_5d < 4.5 and close > ema20:
+        setups.append("Tight Setup")
+    if rel_vol > 1.8 and pct_change > 2.0:
+        setups.append("Volume Breakout")
+    if dist_52w > -5.0:
+        setups.append("Near 52W High")
+
+    new_entry = {
+        "symbol": clean,
+        "close": round(close, 2),
+        "change_pct": round(pct_change, 2),
+        "ema10": round(ema10, 2),
+        "ema20": round(ema20, 2),
+        "ema50": round(ema50, 2),
+        "sma200": round(sma200, 2),
+        "rel_vol": rel_vol,
+        "dist_52w_pct": dist_52w,
+        "rs_vs_nifty": rs_score,
+        "setups": setups
     }
 
+    existing = {"market_breadth": {}, "sector_rrg": [], "stocks": [], "ipos": []}
+    if os.path.exists("market_data.json"):
+        with open("market_data.json", "r") as f:
+            existing = json.load(f)
+
+    stocks = [s for s in existing.get("stocks", []) if s.get("symbol") != clean]
+    stocks.append(new_entry)
+    stocks.sort(key=lambda x: x["symbol"])
+
+    existing["stocks"] = stocks
+    existing["last_updated"] = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    if "total_scanned" in existing.get("market_breadth", {}):
+        existing["market_breadth"]["total_scanned"] = len(stocks)
+
     with open("market_data.json", "w") as f:
-        json.dump(output, f, indent=2)
-    print(f"Saved market_data.json with {len(stocks)} stocks and {len(sectors)} sectors!")
+        json.dump(existing, f, indent=2)
+    print(f"Merged {clean} into market_data.json in fast mode!")
+
+
+if __name__ == "__main__":
+    target = (os.environ.get("TARGET_TICKER") or "").strip()
+    if target:
+        update_single_stock(target)
+    else:
+        stocks, breadth, sectors = run_screener()
+        ipos = fetch_ipos()
+
+        output = {
+            "last_updated": datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
+            "market_breadth": breadth,
+            "sector_rrg": sectors,
+            "stocks": stocks,
+            "ipos": ipos
+        }
+
+        with open("market_data.json", "w") as f:
+            json.dump(output, f, indent=2)
+        print(f"Saved market_data.json with {len(stocks)} stocks and {len(sectors)} sectors!")
+
