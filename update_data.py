@@ -9,7 +9,7 @@ import yfinance as yf
 
 
 def get_nse_universe():
-    """Dynamically fetches live Nifty 200 constituents from NSE API + custom_tickers.json."""
+    """Dynamically fetches NSE index constituents from Wikipedia (never blocked) + custom_tickers.json."""
     symbols = set()
 
     # 1. Load user's custom tickers added from the website
@@ -23,33 +23,28 @@ def get_nse_universe():
         except Exception as e:
             print(f"Note reading custom_tickers.json: {e}")
 
-    # 2. Fetch live Nifty 200 directly from NSE API using browser session cookies
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Accept": "application/json, text/plain, */*",
-        "Accept-Language": "en-US,en;q=0.9",
-        "Referer": "https://nseindia.com"
-    }
-    try:
-        session = requests.Session()
-        session.get("https://nseindia.com", headers=headers, timeout=10)
-        res = session.get(
-            "https://nseindia.com/api/equity-stockIndices?index=NIFTY%20200",
-            headers=headers,
-            timeout=15
-        )
-        if res.status_code == 200:
-            items = res.json().get("data", [])
-            for item in items:
-                sym = item.get("symbol", "").strip().upper()
-                if sym and sym != "NIFTY 200":
-                    symbols.add(f"{sym}.NS")
-            print(f"Dynamically loaded {len(symbols)} stocks from live NSE Nifty 200 API.")
-            if len(symbols) >= 150:
-                return sorted(list(symbols))
-    except Exception as e:
-        print(f"NSE API session note: {e}")
+    # 2. Fetch live Nifty 50 & Nifty Next 50 (Top 100 NSE bluechips) from Wikipedia
+    wiki_urls = [
+        "https://wikipedia.org",
+        "https://wikipedia.org"
+    ]
+    headers = {"User-Agent": "Mozilla/5.0"}
+    for url in wiki_urls:
+        try:
+            res = requests.get(url, headers=headers, timeout=15)
+            tables = pd.read_html(io.StringIO(res.text))
+            for tbl in tables:
+                cols = [str(c).lower() for c in tbl.columns]
+                if "symbol" in cols:
+                    sym_col = tbl.columns[cols.index("symbol")]
+                    for s in tbl[sym_col].dropna():
+                        clean = str(s).strip().upper().replace(".NS", "")
+                        if clean.isalnum() or "-" in clean or "&" in clean:
+                            symbols.add(f"{clean}.NS")
+        except Exception as e:
+            print(f"Wiki fetch note for {url}: {e}")
 
+    print(f"Dynamically loaded {len(symbols)} stocks.")
     return sorted(list(symbols))
 
 
