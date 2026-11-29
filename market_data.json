@@ -1,9 +1,9 @@
 {
-  "last_updated": "2026-11-29 12:15 UTC",
+  "last_updated": "2026-11-29 12:23 UTC",
   "market_breadth": {
-    "total_scanned": 3,
-    "above_20ema_pct": 66.7,
-    "above_50ema_pct": 66.7,
+    "total_scanned": 2,
+    "above_20ema_pct": 50.0,
+    "above_50ema_pct": 50.0,
     "above_200sma_pct": 100.0
   },
   "sector_rrg": [
@@ -403,21 +403,6 @@
       "rs_vs_nifty": -32.59,
       "setups": [
         "Volume Breakout"
-      ]
-    },
-    {
-      "symbol": "RELIANCE",
-      "close": 1382.6,
-      "change_pct": -0.97,
-      "ema10": 1363.45,
-      "ema20": 1331.32,
-      "ema50": 1289.75,
-      "sma200": 1319.65,
-      "rel_vol": 0.57,
-      "dist_52w_pct": -13.82,
-      "rs_vs_nifty": 0.74,
-      "setups": [
-        "Tight Setup"
       ]
     }
   ],
