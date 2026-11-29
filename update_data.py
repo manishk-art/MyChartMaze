@@ -7,33 +7,24 @@ import requests
 import yfinance as yf
 
 def get_nifty200_symbols():
-    """Fetches official Nifty 200 constituents from NSE India, with fallback."""
-    url = "https://nseindia.com"
-    headers = {"User-Agent": "Mozilla/5.0"}
-    try:
-        res = requests.get(url, headers=headers, timeout=15)
-        if res.status_code == 200:
-            df = pd.read_csv(io.StringIO(res.text))
-            symbols = [f"{s.strip()}.NS" for s in df["Symbol"].dropna().unique()]
-            if len(symbols) >= 150:
-                print(f"Loaded {len(symbols)} Nifty 200 stocks from NSE.")
-                return symbols
-    except Exception as e:
-        print(f"Fallback triggered for Nifty 200 list: {e}")
-
-    # Reliable fallback list if NSE archive temporarily blocks request
-    return [
-        "RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "ICICIBANK.NS", "INFY.NS",
-        "BHARTIARTL.NS", "SBIN.NS", "LICI.NS", "ITC.NS", "HINDUNILVR.NS",
-        "LT.NS", "BAJFINANCE.NS", "HCLTECH.NS", "MARUTI.NS", "SUNPHARMA.NS",
-        "TATAMOTORS.NS", "ADANIENT.NS", "KOTAKBANK.NS", "TITAN.NS", "ONGC.NS",
-        "NTPC.NS", "AXISBANK.NS", "ADANIPORTS.NS", "ULTRACEMCO.NS", "COALINDIA.NS",
-        "BAJAJFINSV.NS", "M&M.NS", "POWERGRID.NS", "HAL.NS", "BEL.NS",
-        "TRENT.NS", "ZOMATO.NS", "VBL.NS", "DLF.NS", "SIEMENS.NS",
-        "ABB.NS", "INDIGO.NS", "PIDILITIND.NS", "DIVISLAB.NS", "CIPLA.NS",
-        "DRREDDY.NS", "EICHERMOT.NS", "APOLLOHOSP.NS", "TATAPOWER.NS", "TVSMOTOR.NS",
-        "CHOLAFIN.NS", "BANKBARODA.NS", "PNB.NS", "RECLTD.NS", "PFC.NS"
+    """Fetches Nifty 200 constituents from open mirror (never blocked by NSE firewall)."""
+    urls = [
+        "https://githubusercontent.com",
+        "https://nseindia.com"
     ]
+    headers = {"User-Agent": "Mozilla/5.0"}
+    for url in urls:
+        try:
+            res = requests.get(url, headers=headers, timeout=15)
+            if res.status_code == 200 and "Symbol" in res.text:
+                df = pd.read_csv(io.StringIO(res.text))
+                symbols = sorted(list({f"{s.strip()}.NS" for s in df["Symbol"].dropna()}))
+                if len(symbols) >= 150:
+                    print(f"Loaded {len(symbols)} Nifty 200 stocks.")
+                    return symbols
+        except Exception:
+            continue
+    return ["RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "ICICIBANK.NS", "INFY.NS"]
 
 NSE_STOCKS = get_nifty200_symbols()
 
