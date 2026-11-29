@@ -1,13 +1,29 @@
 import io
 import json
+import os
 from datetime import datetime
 import numpy as np
 import pandas as pd
 import requests
 import yfinance as yf
 
-def get_nifty200_symbols():
-    """Fetches Nifty 200 constituents from open mirror (never blocked by NSE firewall)."""
+def get_nse_universe():
+    """Fetches Nifty 200 constituents + user's custom_tickers.json."""
+    symbols = set()
+
+    # 1. Load user's custom tickers added from the website
+    if os.path.exists("custom_tickers.json"):
+        try:
+            with open("custom_tickers.json", "r") as f:
+                custom = json.load(f)
+                for s in custom:
+                    clean = s.strip().upper()
+                    if clean:
+                        symbols.add(clean if clean.endswith(".NS") else f"{clean}.NS")
+        except Exception as e:
+            print(f"Note reading custom_tickers.json: {e}")
+
+    # 2. Fetch Nifty 200 from unblocked GitHub mirror (with NSE fallback)
     urls = [
         "https://githubusercontent.com",
         "https://nseindia.com"
@@ -18,15 +34,17 @@ def get_nifty200_symbols():
             res = requests.get(url, headers=headers, timeout=15)
             if res.status_code == 200 and "Symbol" in res.text:
                 df = pd.read_csv(io.StringIO(res.text))
-                symbols = sorted(list({f"{s.strip()}.NS" for s in df["Symbol"].dropna()}))
+                for s in df["Symbol"].dropna():
+                    symbols.add(f"{s.strip().upper()}.NS")
                 if len(symbols) >= 150:
-                    print(f"Loaded {len(symbols)} Nifty 200 stocks.")
-                    return symbols
+                    print(f"Loaded {len(symbols)} total NSE stocks.")
+                    return sorted(list(symbols))
         except Exception:
             continue
-    return ["RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "ICICIBANK.NS", "INFY.NS"]
 
-NSE_STOCKS = get_nifty200_symbols()
+    return sorted(list(symbols))
+
+NSE_STOCKS = get_nse_universe()
 
 
 SECTORS = {
