@@ -2,8 +2,13 @@ name: Daily NSE Screener & IPO Update
 
 on:
   schedule:
-    - cron: '30 10 * * 1-5' # Runs at 4:00 PM IST (10:30 UTC) Mon-Fri
-  workflow_dispatch: # Allows manual run anytime
+    - cron: '30 10 * * 1-5' # Runs at 4:00 PM IST Mon-Fri
+  workflow_dispatch:
+    inputs:
+      ticker:
+        description: 'Optional single NSE symbol for fast scan'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -21,6 +26,8 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Run NSE & IPO Scanner
+        env:
+          TARGET_TICKER: ${{ github.event.inputs.ticker }}
         run: python update_data.py
       - name: Run Exit Alert Watchdog
         env:
