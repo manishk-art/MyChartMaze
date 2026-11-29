@@ -138,16 +138,40 @@ def run_screener():
     }
 
     # Sector Rotation metrics (RS-Ratio & Momentum approximation)
+    # Sector Rotation metrics (JdK RS-Ratio & Momentum with 5-point trailing tails)
     sector_rrg = []
     for name, sym in SECTORS.items():
         try:
-            sdf = yf.download(sym, period="6mo", progress=False)
+            sdf = yf.download(sym, period="1y", progress=False)
             if isinstance(sdf.columns, pd.MultiIndex):
                 sdf.columns = sdf.columns.get_level_values(0)
-            ndf = nifty.iloc[-len(sdf):]
+            sdf = sdf.dropna()
+            common_idx = sdf.index.intersection(nifty.index)
+            sdf = sdf.loc[common_idx]
+            ndf = nifty.loc[common_idx]
+            if len(sdf) < 70:
+                continue
+
             rs_line = (sdf["Close"] / ndf["Close"]) * 100
-            rs_ratio = (rs_line.iloc[-1] / rs_line.rolling(50).mean().iloc[-1]) * 100
-            rs_mom = (rs_ratio / ((rs_line.iloc[-10] / rs_line.rolling(50).mean().iloc[-10]) * 100)) * 100
+            rs_ratio_series = (rs_line / rs_line.rolling(50).mean()) * 100
+            rs_mom_series = (rs_ratio_series / rs_ratio_series.shift(10)) * 100
+
+            # Sample 5 points spaced 5 trading days apart for smooth trailing tails
+            tail = []
+            for offset in [-20, -15, -10, -5, -1]:
+                r_val = float(rs_ratio_series.iloc[offset])
+                m_val = float(rs_mom_series.iloc[offset])
+                if not (np.isnan(r_val) or np.isnan(m_val)):
+                    tail.append({
+                        "x": round(r_val, 2),
+                        "y": round(m_val, 2)
+                    })
+
+            if not tail:
+                continue
+
+            rs_ratio = tail[-1]["x"]
+            rs_mom = tail[-1]["y"]
             quadrant = (
                 "Leading" if rs_ratio >= 100 and rs_mom >= 100 else
                 "Weakening" if rs_ratio >= 100 and rs_mom < 100 else
@@ -155,38 +179,14 @@ def run_screener():
                 "Improving"
             )
             sector_rrg.append({
-                "sector": name,
-                "rs_ratio": round(float(rs_ratio), 2),
-                "rs_momentum": round(float(rs_mom), 2),
-                "quadrant": quadrant
+                "sector": name.replace("Nifty ", ""),
+                "rs_ratio": rs_ratio,
+                "rs_momentum": rs_mom,
+                "quadrant": quadrant,
+                "tail": tail
             })
-        except Exception:
-            pass
-
-    return results, breadth, sector_rrg
-
-def fetch_ipos():
-    print("Fetching NSE IPO data...")
-    headers = {"User-Agent": "Mozilla/5.0"}
-    ipos = []
-    try:
-        session = requests.Session()
-        session.get("https://nseindia.com", headers=headers, timeout=10)
-        res = session.get("https://nseindia.com/api/ipo-current-issue", headers=headers, timeout=10)
-        if res.status_code == 200:
-            for item in res.json():
-                ipos.append({
-                    "company": item.get("companyName"),
-                    "symbol": item.get("symbol"),
-                    "status": item.get("status"),
-                    "open_date": item.get("issueStartDate"),
-                    "close_date": item.get("issueEndDate"),
-                    "price_band": item.get("priceBand"),
-                    "subscription_times": item.get("noOfTime")
-                })
-    except Exception as e:
-        print(f"NSE IPO fetch note: {e}")
-    return ipos
+        except Exception as e:
+            print(f"Skipping sector {name}: {e}")
 
 if __name__ == "__main__":
     stocks, breadth, sectors = run_screener()
