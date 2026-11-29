@@ -555,7 +555,7 @@
 
       try {
         // 1. Read current custom_tickers.json
-        const getRes = await fetch(`https://github.com{GH_OWNER}/${GH_REPO}/contents/custom_tickers.json?t=${Date.now()}`, {
+        const getRes = await fetch(`https://github.com/${GH_OWNER}/${GH_REPO}/contents/custom_tickers.json?t=${Date.now()}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         let tickers = [];
@@ -569,7 +569,7 @@
         if (!tickers.includes(symbol)) {
           tickers.push(symbol);
           const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(tickers, null, 2))));
-          await fetch(`https://github.com{GH_OWNER}/${GH_REPO}/contents/custom_tickers.json`, {
+          await fetch(`https://github.com/${GH_OWNER}/${GH_REPO}/contents/custom_tickers.json`, {
             method: 'PUT',
             headers: {
               Authorization: `Bearer ${token}`,
@@ -584,7 +584,7 @@
         }
 
         // 2. Trigger GitHub Actions workflow automatically
-        await fetch(`https://github.com{GH_OWNER}/${GH_REPO}/actions/workflows/daily_scan.yml/dispatches`, {
+        await fetch(`https://github.com/${GH_OWNER}/${GH_REPO}/actions/workflows/daily_scan.yml/dispatches`, {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${token}`,
@@ -621,7 +621,7 @@
 
       try {
         // 1. Read custom_tickers.json from GitHub
-        const getRes = await fetch(`https://github.com{GH_OWNER}/${GH_REPO}/contents/custom_tickers.json?t=${Date.now()}`, {
+        const getRes = await fetch(`https://github.com/${GH_OWNER}/${GH_REPO}/contents/custom_tickers.json?t=${Date.now()}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         let tickers = [];
@@ -636,7 +636,7 @@
         if (!tickers.includes(symbol)) {
           tickers.push(symbol);
           const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(tickers, null, 2))));
-          await fetch(`https://github.com{GH_OWNER}/${GH_REPO}/contents/custom_tickers.json`, {
+          await fetch(`https://github.com/${GH_OWNER}/${GH_REPO}/contents/custom_tickers.json`, {
             method: 'PUT',
             headers: {
               Authorization: `Bearer ${token}`,
@@ -651,7 +651,7 @@
         }
 
         // 3. Trigger Daily NSE Screener workflow automatically
-        const runRes = await fetch(`https://github.com{GH_OWNER}/${GH_REPO}/actions/workflows/daily_scan.yml/dispatches`, {
+        const runRes = await fetch(`https://github.com/${GH_OWNER}/${GH_REPO}/actions/workflows/daily_scan.yml/dispatches`, {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${token}`,
