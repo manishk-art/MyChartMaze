@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My ChartsMaze — NSE Screener, RRG, IPOs & Position Manager</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: #020617; color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+    header { background-color: #0f172a; border-bottom: 1px solid #1e293b; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    h1 { font-size: 1.25rem; font-weight: 700; color: #34d399; }
+    h1 span { font-size: 0.75rem; font-weight: 400; color: #94a3b8; }
+    .subtitle { font-size: 0.75rem; color: #94a3b8; margin-top: 2px; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn { background-color: #1e293b; color: #f1f5f9; border: none; padding: 8px 16px; border-radius: 8px; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+    .tab-btn:hover { background-color: #334155; }
+    .tab-btn.active { background-color: #059669; color: #ffffff; }
+    main { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background-color: #0f172a; border: 1px solid #1e293b; padding: 16px; border-radius: 12px; }
+    .card-label { font-size: 0.75rem; color: #94a3b8; }
+    .card-val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .text-emerald { color: #34d399; }
+    .text-sky { color: #38bdf8; }
+    .text-amber { color: #fbbf24; }
+    .text-rose { color: #fb7185; }
+    .text-muted { color: #64748b; }
+    .hidden { display: none !important; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background-color: #0f172a; padding: 16px; border-radius: 12px; border: 1px solid #1e293b; margin-bottom: 24px; }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .setup-btn { background-color: #1e293b; color: #f1f5f9; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+    .setup-btn:hover { background-color: #334155; }
+    .setup-btn.active { background-color: #059669; color: #ffffff; }
+    input, select { background-color: #020617; border: 1px solid #334155; color: #f1f5f9; border-radius: 8px; padding: 8px 12px; font-size: 0.875rem; outline: none; }
+    input:focus, select:focus { border-color: #10b981; }
+    .screener-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+    @media (max-width: 960px) { .screener-grid { grid-template-columns: 1fr; } }
+    .table-wrap { background-color: #0f172a; border: 1px solid #1e293b; border-radius: 12px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
+    thead { background-color: rgba(30, 41, 59, 0.6); color: #cbd5e1; font-size: 0.75rem; text-transform: uppercase; }
+    th, td { padding: 12px; border-bottom: 1px solid #1e293b; }
+    tbody tr:hover { background-color: rgba(30, 41, 59, 0.5); cursor: pointer; }
+    .badge { background-color: #1e293b; color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; display: inline-block; margin-right: 4px; margin-bottom: 2px; }
+    .status-safe { background-color: rgba(16, 185, 129, 0.2); color: #34d399; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    .status-exit { background-color: rgba(244, 63, 94, 0.2); color: #fb7185; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; }
+    .btn-primary { background-color: #059669; color: #ffffff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover { background-color: #10b981; }
+    .btn-sky { background-color: #0284c7; color: #ffffff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+    .btn-sky:hover { background-color: #0ea5e9; }
+    .btn-danger { background: none; border: none; color: #fb7185; font-size: 0.75rem; cursor: pointer; text-decoration: underline; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .chart-box { width: 100%; height: 420px; background-color: #020617; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 16px; text-align: center; border: 1px dashed #334155; }
+    .section-title { font-size: 1.125rem; font-weight: 700; margin-bottom: 4px; }
+    .section-desc { font-size: 0.75rem; color: #94a3b8; margin-bottom: 16px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .flex-end { display: flex; justify-content: flex-end; margin-top: 16px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>My ChartsMaze <span>NSE Pro</span></h1>
+      <p id="lastUpdated" class="subtitle">Loading market data...</p>
+    </div>
+    <nav>
+      <button onclick="switchTab('screener')" id="tab-screener" class="tab-btn active">Stock Screener</button>
+      <button onclick="switchTab('rrg')" id="tab-rrg" class="tab-btn">Sector RRG &amp; Breadth</button>
+      <button onclick="switchTab('ipos')" id="tab-ipos" class="tab-btn">IPO Tracker</button>
+      <button onclick="switchTab('positions')" id="tab-positions" class="tab-btn">My Positions &amp; Exit Alerts</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="breadthBar" class="grid-4">
+      <div class="card">
+        <div class="card-label">Stocks Scanned</div>
+        <div id="b-total" class="card-val">-</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Above 20 EMA</div>
+        <div id="b-20" class="card-val text-emerald">-</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Above 50 EMA</div>
+        <div id="b-50" class="card-val text-sky">-</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Above 200 SMA</div>
+        <div id="b-200" class="card-val text-amber">-</div>
+      </div>
+    </div>
+
+    <!-- SECTION 1: STOCK SCREENER -->
+    <section id="sec-screener">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <button onclick="filterSetup('ALL')" class="setup-btn active">All Stocks</button>
+          <button onclick="filterSetup('Stage 2 Uptrend')" class="setup-btn">Stage 2 Uptrend</button>
+          <button onclick="filterSetup('Tight Setup')" class="setup-btn">Tight Setup</button>
+          <button onclick="filterSetup('Volume Breakout')" class="setup-btn">Volume Breakout</button>
+          <button onclick="filterSetup('Near 52W High')" class="setup-btn">Near 52W High</button>
+        </div>
+        <input id="searchInput" onkeyup="renderStocks()" type="text" placeholder="Search symbol (e.g. TRENT)..." />
+      </div>
+
+      <div class="screener-grid">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Close (₹)</th>
+                <th>Chg %</th>
+                <th>Rel Vol</th>
+                <th>RS vs Nifty</th>
+                <th>Setups</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="flex-between">
+            <h3 id="chartTitle" class="text-emerald" style="font-weight:700;">Stock Snapshot: RELIANCE</h3>
+            <span class="card-label">Click any row</span>
+          </div>
+          <div id="snapshot_container" class="chart-box">
+            <p class="card-label">Select a stock row to inspect moving averages &amp; setup metrics.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SECTOR RRG -->
+    <section id="sec-rrg" class="hidden">
+      <div class="card">
+        <h2 class="section-title">Nifty Sector Rotation (RRG Metrics)</h2>
+        <p class="section-desc">Tracks sector trend (RS-Ratio) and momentum (RS-Momentum) relative to Nifty 50.</p>
+        <div class="table-wrap" style="border:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Sector Index</th>
+                <th>RS-Ratio (Trend)</th>
+                <th>RS-Momentum</th>
+                <th>RRG Quadrant</th>
+              </tr>
+            </thead>
+            <tbody id="rrgTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: IPO TRACKER -->
+    <section id="sec-ipos" class="hidden">
+      <div class="card">
+        <h2 class="section-title">Live &amp; Upcoming NSE IPOs</h2>
+        <p class="section-desc">Automatically updated from NSE India public issue feeds.</p>
+        <div class="table-wrap" style="border:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Symbol</th>
+                <th>Status</th>
+                <th>Open Date</th>
+                <th>Close Date</th>
+                <th>Price Band</th>
+                <th>Subscription</th>
+              </tr>
+            </thead>
+            <tbody id="ipoTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: POSITIONS & EXIT RULES -->
+    <section id="sec-positions" class="hidden">
+      <div class="card">
+        <h2 class="section-title">Log Position &amp; Set Moving Average Exit Alert</h2>
+        <p class="section-desc">Add your holdings below. Export your rules anytime to sync with your Telegram Watchdog Bot.</p>
+
+        <form onsubmit="addPosition(event)" class="form-grid">
+          <input id="posSymbol" required placeholder="Symbol (e.g. TRENT)" style="text-transform:uppercase;" />
+          <input id="posEntry" required type="number" step="0.05" placeholder="Entry Price (₹)" />
+          <input id="posQty" required type="number" placeholder="Quantity" />
+          <select id="posRule">
+            <option value="EMA_10">Break 10-Day EMA</option>
+            <option value="EMA_20" selected>Break 20-Day EMA</option>
+            <option value="EMA_50">Break 50-Day EMA</option>
+            <option value="SMA_200">Break 200-Day SMA</option>
+            <option value="HARD_SL">Hard Stop-Loss Price (₹)</option>
+          </select>
+          <input id="posCustomVal" type="number" step="0.05" placeholder="Hard SL ₹ (optional)" />
+          <button type="submit" class="btn-primary">+ Add Position</button>
+        </form>
+
+        <div class="table-wrap" style="border:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Entry (₹)</th>
+                <th>CMP (₹)</th>
+                <th>Qty</th>
+                <th>P&amp;L</th>
+                <th>Exit Rule</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="posTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="flex-end">
+          <button onclick="copyPositionsJSON()" class="btn-sky">Copy positions.json for Telegram Bot</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let marketData = { stocks: [], sector_rrg: [], ipos: [], market_breadth: {} };
+    let currentSetup = 'ALL';
+    let positions = JSON.parse(localStorage.getItem('my_positions') || '[]');
+
+    async function init() {
+      try {
+        const res = await fetch('./market_data.json?t=' + Date.now());
+        marketData = await res.json();
+        document.getElementById('lastUpdated').innerText = 'Last Updated: ' + marketData.last_updated;
+        renderBreadth();
+        renderStocks();
+        renderRRG();
+        renderIPOs();
+        renderPositions();
+        if (marketData.stocks && marketData.stocks.length > 0) {
+          selectStock(marketData.stocks[0].symbol);
+        }
+      } catch (e) {
+        document.getElementById('lastUpdated').innerText = 'Place index.html alongside market_data.json in your GitHub repo to load live NSE data.';
+      }
+    }
+
+    function switchTab(tab) {
+      ['screener', 'rrg', 'ipos', 'positions'].forEach(t => {
+        document.getElementById('sec-' + t).classList.add('hidden');
+        document.getElementById('tab-' + t).classList.remove('active');
+      });
+      document.getElementById('sec-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).classList.add('active');
+    }
+
+    function renderBreadth() {
+      const b = marketData.market_breadth || {};
+      document.getElementById('b-total').innerText = b.total_scanned || 0;
+      document.getElementById('b-20').innerText = (b.above_20ema_pct || 0) + '%';
+      document.getElementById('b-50').innerText = (b.above_50ema_pct || 0) + '%';
+      document.getElementById('b-200').innerText = (b.above_200sma_pct || 0) + '%';
+    }
+
+    function filterSetup(setup) {
+      currentSetup = setup;
+      document.querySelectorAll('.setup-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.innerText === setup || (setup === 'ALL' && btn.innerText === 'All Stocks')) {
+          btn.classList.add('active');
+        }
+      });
+      renderStocks();
+    }
+
+    function renderStocks() {
+      const q = document.getElementById('searchInput').value.toUpperCase();
+      const tbody = document.getElementById('stockTableBody');
+      tbody.innerHTML = '';
+
+      const filtered = (marketData.stocks || []).filter(s => {
+        const matchText = s.symbol.includes(q);
+        const matchSetup = currentSetup === 'ALL' || (s.setups && s.setups.includes(currentSetup));
+        return matchText && matchSetup;
+      });
+
+      filtered.forEach(s => {
+        const chgColor = s.change_pct >= 0 ? 'text-emerald' : 'text-rose';
+        const badges = (s.setups || []).map(tag => `<span class="badge">${tag}</span>`).join('');
+        tbody.innerHTML += `
+          <tr onclick="selectStock('${s.symbol}')">
+            <td style="font-weight:700;">${s.symbol}</td>
+            <td>₹${s.close}</td>
+            <td class="${chgColor}" style="font-weight:600;">${s.change_pct > 0 ? '+' : ''}${s.change_pct}%</td>
+            <td>${s.rel_vol}x</td>
+            <td class="${s.rs_vs_nifty >= 0 ? 'text-emerald' : 'text-muted'}">${s.rs_vs_nifty > 0 ? '+' : ''}${s.rs_vs_nifty}%</td>
+            <td>${badges || '<span class="text-muted">-</span>'}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function selectStock(symbol) {
+      document.getElementById('chartTitle').innerText = 'Stock Snapshot: ' + symbol;
+      const s = (marketData.stocks || []).find(item => item.symbol === symbol);
+      const box = document.getElementById('snapshot_container');
+      if (!s) return;
+      box.style.alignItems = 'stretch';
+      box.style.textAlign = 'left';
+      box.style.borderStyle = 'solid';
+      box.innerHTML = `
+        <div style="width:100%;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:16px; border-bottom:1px solid #1e293b; padding-bottom:12px;">
+            <div>
+              <div style="font-size:1.5rem; font-weight:700;">${s.symbol}</div>
+              <div class="card-label">52W High Dist: ${s.dist_52w_pct}%</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.5rem; font-weight:700;">₹${s.close}</div>
+              <div class="${s.change_pct >= 0 ? 'text-emerald' : 'text-rose'}" style="font-weight:600;">${s.change_pct > 0 ? '+' : ''}${s.change_pct}%</div>
+            </div>
+          </div>
+          <table style="width:100%; font-size:0.875rem;">
+            <tr><td style="padding:8px 0; color:#94a3b8;">10-Day EMA</td><td style="text-align:right; font-weight:600;">₹${s.ema10}</td></tr>
+            <tr><td style="padding:8px 0; color:#94a3b8;">20-Day EMA</td><td style="text-align:right; font-weight:600;">₹${s.ema20}</td></tr>
+            <tr><td style="padding:8px 0; color:#94a3b8;">50-Day EMA</td><td style="text-align:right; font-weight:600;">₹${s.ema50}</td></tr>
+            <tr><td style="padding:8px 0; color:#94a3b8;">200-Day SMA</td><td style="text-align:right; font-weight:600;">₹${s.sma200}</td></tr>
+            <tr><td style="padding:8px 0; color:#94a3b8;">Relative Volume</td><td style="text-align:right; font-weight:600;">${s.rel_vol}x</td></tr>
+            <tr><td style="padding:8px 0; color:#94a3b8;">3M RS vs Nifty</td><td style="text-align:right; font-weight:600;" class="${s.rs_vs_nifty >= 0 ? 'text-emerald' : 'text-rose'}">${s.rs_vs_nifty}%</td></tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderRRG() {
+      const tbody = document.getElementById('rrgTableBody');
+      tbody.innerHTML = '';
+      (marketData.sector_rrg || []).forEach(sec => {
+        const qColor = sec.quadrant === 'Leading' ? 'text-emerald' : sec.quadrant === 'Improving' ? 'text-sky' : sec.quadrant === 'Weakening' ? 'text-amber' : 'text-rose';
+        tbody.innerHTML += `
+          <tr>
+            <td style="font-weight:600;">${sec.sector}</td>
+            <td>${sec.rs_ratio}</td>
+            <td>${sec.rs_momentum}</td>
+            <td class="${qColor}" style="font-weight:700;">${sec.quadrant}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderIPOs() {
+      const tbody = document.getElementById('ipoTableBody');
+      tbody.innerHTML = '';
+      const list = marketData.ipos || [];
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8;">No active NSE IPOs found in current feed.</td></tr>';
+        return;
+      }
+      list.forEach(ipo => {
+        tbody.innerHTML += `
+          <tr>
+            <td style="font-weight:600;">${ipo.company || '-'}</td>
+            <td>${ipo.symbol || '-'}</td>
+            <td class="text-emerald">${ipo.status || '-'}</td>
+            <td>${ipo.open_date || '-'}</td>
+            <td>${ipo.close_date || '-'}</td>
+            <td>${ipo.price_band || '-'}</td>
+            <td style="font-weight:700;">${ipo.subscription_times ? ipo.subscription_times + 'x' : '-'}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function addPosition(e) {
+      e.preventDefault();
+      positions.push({
+        symbol: document.getElementById('posSymbol').value.trim().toUpperCase(),
+        entry: parseFloat(document.getElementById('posEntry').value),
+        qty: parseInt(document.getElementById('posQty').value),
+        rule: document.getElementById('posRule').value,
+        custom_val: parseFloat(document.getElementById('posCustomVal').value) || null
+      });
+      localStorage.setItem('my_positions', JSON.stringify(positions));
+      e.target.reset();
+      renderPositions();
+    }
+
+    function removePosition(idx) {
+      positions.splice(idx, 1);
+      localStorage.setItem('my_positions', JSON.stringify(positions));
+      renderPositions();
+    }
+
+    function renderPositions() {
+      const tbody = document.getElementById('posTableBody');
+      tbody.innerHTML = '';
+      positions.forEach((p, idx) => {
+        const stock = (marketData.stocks || []).find(s => s.symbol === p.symbol);
+        const cmp = stock ? stock.close : p.entry;
+        const pnl = ((cmp - p.entry) * p.qty).toFixed(2);
+        const pnlPct = (((cmp - p.entry) / p.entry) * 100).toFixed(2);
+        let breached = false;
+        let ruleLabel = p.rule;
+
+        if (stock) {
+          if (p.rule === 'EMA_10') { breached = cmp < stock.ema10; ruleLabel = `10 EMA (₹${stock.ema10})`; }
+          if (p.rule === 'EMA_20') { breached = cmp < stock.ema20; ruleLabel = `20 EMA (₹${stock.ema20})`; }
+          if (p.rule === 'EMA_50') { breached = cmp < stock.ema50; ruleLabel = `50 EMA (₹${stock.ema50})`; }
+          if (p.rule === 'SMA_200') { breached = cmp < stock.sma200; ruleLabel = `200 SMA (₹${stock.sma200})`; }
+        }
+        if (p.rule === 'HARD_SL' && p.custom_val) {
+          breached = cmp <= p.custom_val;
+          ruleLabel = `Hard SL (₹${p.custom_val})`;
+        }
+
+        tbody.innerHTML += `
+          <tr>
+            <td style="font-weight:700;">${p.symbol}</td>
+            <td>₹${p.entry}</td>
+            <td>₹${cmp}</td>
+            <td>${p.qty}</td>
+            <td class="${pnl >= 0 ? 'text-emerald' : 'text-rose'}" style="font-weight:600;">₹${pnl} (${pnlPct}%)</td>
+            <td>${ruleLabel}</td>
+            <td>${breached ? '<span class="status-exit">EXIT TRIGGERED</span>' : '<span class="status-safe">SAFE</span>'}</td>
+            <td><button onclick="removePosition(${idx})" class="btn-danger">Remove</button></td>
+          </tr>
+        `;
+      });
+    }
+
+    function copyPositionsJSON() {
+      navigator.clipboard.writeText(JSON.stringify(positions, null, 2));
+      alert('Copied positions.json! Paste this into your GitHub positions.json file for Telegram alerts.');
+    }
+
+    init();
+  </script>
+</body>
+</html>
