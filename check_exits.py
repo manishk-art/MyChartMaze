@@ -3,8 +3,15 @@ import os
 import requests
 import yfinance as yf
 
-BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
-CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
+RAW_TOKEN = (os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
+# Automatically removes 'bot' prefix or full URL if accidentally pasted
+if "/bot" in RAW_TOKEN:
+    RAW_TOKEN = RAW_TOKEN.split("/bot")[-1].split("/")[0]
+elif RAW_TOKEN.startswith("bot"):
+    RAW_TOKEN = RAW_TOKEN[3:]
+
+BOT_TOKEN = RAW_TOKEN.strip()
+CHAT_ID = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
 
 def send_telegram(message):
     if not BOT_TOKEN or not CHAT_ID:
@@ -16,7 +23,8 @@ def send_telegram(message):
         "text": message,
         "parse_mode": "Markdown"
     }
-    requests.post(url, json=payload, timeout=10)
+    res = requests.post(url, json=payload, timeout=10)
+    print(f"Telegram status: {res.status_code} | Response: {res.text}")
 
 def check_positions():
     if not os.path.exists("positions.json"):
