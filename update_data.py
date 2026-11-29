@@ -25,8 +25,8 @@ def get_nse_universe():
 
     # 2. Fetch live Nifty 50 & Nifty Next 50 (Top 100 NSE bluechips) from Wikipedia
     wiki_urls = [
-        "https://wikipedia.org",
-        "https://wikipedia.org"
+        "https://wikipedia.org/wiki/NIFTY_50",
+        "https://wikipedia.org/wiki/NIFTY_Next_50"
     ]
     headers = {"User-Agent": "Mozilla/5.0"}
     for url in wiki_urls:
