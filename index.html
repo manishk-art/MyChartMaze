@@ -151,25 +151,43 @@
 
 
     <!-- SECTION 2: SECTOR RRG -->
-    <section id="sec-rrg" class="hidden">
-      <div class="card">
-        <h2 class="section-title">Nifty Sector Rotation (RRG Metrics)</h2>
-        <p class="section-desc">Tracks sector trend (RS-Ratio) and momentum (RS-Momentum) relative to Nifty 50.</p>
-        <div class="table-wrap" style="border:none;">
-          <table>
-            <thead>
+    <section id="sec-rrg" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Relative Rotation Graph (RRG)</h2>
+            <p class="text-xs text-slate-400">Sector Trend (RS-Ratio) & Momentum (RS-Momentum) relative to Nifty 50 (100/100 center)</p>
+          </div>
+          <div class="flex gap-3 text-xs font-semibold">
+            <span class="text-sky-400">● Improving</span>
+            <span class="text-emerald-400">● Leading</span>
+            <span class="text-amber-400">● Weakening</span>
+            <span class="text-rose-400">● Lagging</span>
+          </div>
+        </div>
+
+        <!-- 4-Quadrant RRG Chart Canvas -->
+        <div class="w-full overflow-x-auto flex justify-center bg-slate-950 rounded-xl border border-slate-800 p-3 mb-6">
+          <canvas id="rrgCanvas" width="860" height="500" class="max-w-full h-auto"></canvas>
+        </div>
+
+        <!-- Detailed RRG Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-800/60 text-slate-300 text-xs uppercase">
               <tr>
-                <th>Sector Index</th>
-                <th>RS-Ratio (Trend)</th>
-                <th>RS-Momentum</th>
-                <th>RRG Quadrant</th>
+                <th class="p-3">Sector Index</th>
+                <th class="p-3">RS-Ratio (Trend)</th>
+                <th class="p-3">RS-Momentum</th>
+                <th class="p-3">RRG Quadrant</th>
               </tr>
             </thead>
-            <tbody id="rrgTableBody"></tbody>
+            <tbody id="rrgTableBody" class="divide-y divide-slate-800"></tbody>
           </table>
         </div>
       </div>
     </section>
+
 
     <!-- SECTION 3: IPO TRACKER -->
     <section id="sec-ipos" class="hidden">
@@ -253,6 +271,7 @@
         document.getElementById('lastUpdated').innerText = 'Last Updated: ' + marketData.last_updated;
         renderBreadth();
         renderStocks();
+        renderWatchlistTabs();
         renderRRG();
         renderIPOs();
         renderPositions();
@@ -541,18 +560,175 @@
         </div>
       `;
     }
+        function drawRRGChart() {
+      const canvas = document.getElementById('rrgCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const pad = { top: 30, right: 30, bottom: 42, left: 52 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const sectors = marketData.sector_rrg || [];
+      let maxDev = 6;
+      sectors.forEach(s => {
+        const pts = s.tail && s.tail.length ? s.tail : [{ x: s.rs_ratio, y: s.rs_momentum }];
+        pts.forEach(p => {
+          maxDev = Math.max(maxDev, Math.abs(p.x - 100) + 1.5, Math.abs(p.y - 100) + 1.5);
+        });
+      });
+      maxDev = Math.ceil(maxDev);
+      const minVal = 100 - maxDev;
+      const maxVal = 100 + maxDev;
+
+      const toX = val => pad.left + ((val - minVal) / (maxVal - minVal)) * plotW;
+      const toY = val => pad.top + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
+      const cx = toX(100);
+      const cy = toY(100);
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Four Quadrant Gradient Backgrounds
+      // Top-Left: Improving (Blue)
+      const gImp = ctx.createLinearGradient(pad.left, pad.top, cx, cy);
+      gImp.addColorStop(0, 'rgba(14, 116, 185, 0.55)');
+      gImp.addColorStop(1, 'rgba(15, 23, 42, 0.25)');
+      ctx.fillStyle = gImp;
+      ctx.fillRect(pad.left, pad.top, cx - pad.left, cy - pad.top);
+
+      // Top-Right: Leading (Green)
+      const gLead = ctx.createLinearGradient(W - pad.right, pad.top, cx, cy);
+      gLead.addColorStop(0, 'rgba(16, 155, 72, 0.55)');
+      gLead.addColorStop(1, 'rgba(15, 23, 42, 0.25)');
+      ctx.fillStyle = gLead;
+      ctx.fillRect(cx, pad.top, W - pad.right - cx, cy - pad.top);
+
+      // Bottom-Left: Lagging (Red)
+      const gLag = ctx.createLinearGradient(pad.left, H - pad.bottom, cx, cy);
+      gLag.addColorStop(0, 'rgba(185, 28, 28, 0.55)');
+      gLag.addColorStop(1, 'rgba(15, 23, 42, 0.25)');
+      ctx.fillStyle = gLag;
+      ctx.fillRect(pad.left, cy, cx - pad.left, H - pad.bottom - cy);
+
+      // Bottom-Right: Weakening (Yellow/Amber)
+      const gWeak = ctx.createLinearGradient(W - pad.right, H - pad.bottom, cx, cy);
+      gWeak.addColorStop(0, 'rgba(180, 130, 15, 0.50)');
+      gWeak.addColorStop(1, 'rgba(15, 23, 42, 0.25)');
+      ctx.fillStyle = gWeak;
+      ctx.fillRect(cx, cy, W - pad.right - cx, H - pad.bottom - cy);
+
+      // 2. Subtle Grid Lines & Axis Ticks
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px sans-serif';
+      const step = maxDev <= 8 ? 2 : 5;
+
+      for (let v = Math.ceil(minVal); v <= Math.floor(maxVal); v++) {
+        if ((v - 100) % step !== 0) continue;
+        const gx = toX(v);
+        const gy = toY(v);
+        ctx.beginPath(); ctx.moveTo(gx, pad.top); ctx.lineTo(gx, H - pad.bottom); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(W - pad.right, gy); ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.fillText(v, gx, H - pad.bottom + 18);
+        ctx.textAlign = 'right';
+        ctx.fillText(v, pad.left - 8, gy + 4);
+      }
+
+      // 3. Center 100/100 Crosshairs
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, H - pad.bottom); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(W - pad.right, cy); ctx.stroke();
+
+      // 4. Quadrant Watermark Titles & Axis Labels
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.textAlign = 'center';
+      ctx.fillText('IMPROVING', pad.left + (cx - pad.left) / 2, pad.top + (cy - pad.top) / 2);
+      ctx.fillText('LEADING', cx + (W - pad.right - cx) / 2, pad.top + (cy - pad.top) / 2);
+      ctx.fillText('LAGGING', pad.left + (cx - pad.left) / 2, cy + (H - pad.bottom - cy) / 2 + 6);
+      ctx.fillText('WEAKENING', cx + (W - pad.right - cx) / 2, cy + (H - pad.bottom - cy) / 2 + 6);
+
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('Jdk RS-Ratio (Trend)', pad.left + plotW / 2, H - 6);
+      ctx.save();
+      ctx.translate(15, pad.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Jdk RS-Momentum', 0, 0);
+      ctx.restore();
+
+      // 5. Plot Sector Tails & Heads
+      const colorMap = {
+        Leading: '#22c55e',
+        Improving: '#38bdf8',
+        Weakening: '#facc15',
+        Lagging: '#f87171'
+      };
+
+      sectors.forEach(sec => {
+        const col = colorMap[sec.quadrant] || '#ffffff';
+        const pts = (sec.tail && sec.tail.length ? sec.tail : [{ x: sec.rs_ratio, y: sec.rs_momentum }]).map(p => ({
+          px: toX(p.x),
+          py: toY(p.y)
+        }));
+
+        if (pts.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 8;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].px, pts[0].py);
+          for (let i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i].px, pts[i].py);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Small history dots along tail
+          pts.slice(0, -1).forEach(pt => {
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(pt.px, pt.py, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // Current Head Dot + Sector Label
+        const head = pts[pts.length - 1];
+        ctx.save();
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(head.px, head.py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(sec.sector, head.px + 8, head.py + 4);
+      });
+    }
 
     function renderRRG() {
+      drawRRGChart();
       const tbody = document.getElementById('rrgTableBody');
       tbody.innerHTML = '';
       (marketData.sector_rrg || []).forEach(sec => {
-        const qColor = sec.quadrant === 'Leading' ? 'text-emerald' : sec.quadrant === 'Improving' ? 'text-sky' : sec.quadrant === 'Weakening' ? 'text-amber' : 'text-rose';
+        const qColor = sec.quadrant === 'Leading' ? 'text-emerald-400' : sec.quadrant === 'Improving' ? 'text-sky-400' : sec.quadrant === 'Weakening' ? 'text-amber-400' : 'text-rose-400';
         tbody.innerHTML += `
           <tr>
-            <td style="font-weight:600;">${sec.sector}</td>
-            <td>${sec.rs_ratio}</td>
-            <td>${sec.rs_momentum}</td>
-            <td class="${qColor}" style="font-weight:700;">${sec.quadrant}</td>
+            <td class="p-3 font-semibold">${sec.sector}</td>
+            <td class="p-3">${sec.rs_ratio}</td>
+            <td class="p-3">${sec.rs_momentum}</td>
+            <td class="p-3 font-bold ${qColor}">${sec.quadrant}</td>
           </tr>
         `;
       });
