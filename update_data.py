@@ -9,43 +9,49 @@ import yfinance as yf
 
 
 def get_nse_universe():
-    """Fetches Nifty 200 constituents from open mirror + user's custom_tickers.json."""
+    """Dynamically fetches live Nifty 200 constituents from NSE API + custom_tickers.json."""
     symbols = set()
 
+    # 1. Load user's custom tickers added from the website
     if os.path.exists("custom_tickers.json"):
         try:
             with open("custom_tickers.json", "r") as f:
-                custom = json.load(f)
-                for s in custom:
+                for s in json.load(f):
                     clean = str(s).strip().upper()
                     if clean:
                         symbols.add(clean if clean.endswith(".NS") else f"{clean}.NS")
         except Exception as e:
             print(f"Note reading custom_tickers.json: {e}")
 
-    urls = [
-        "https://githubusercontent.com",
-        "https://nseindia.com"
-    ]
-    headers = {"User-Agent": "Mozilla/5.0"}
-    for url in urls:
-        try:
-            res = requests.get(url, headers=headers, timeout=15)
-            if res.status_code == 200 and "Symbol" in res.text:
-                df = pd.read_csv(io.StringIO(res.text))
-                for s in df["Symbol"].dropna():
-                    symbols.add(f"{str(s).strip().upper()}.NS")
-                if len(symbols) >= 150:
-                    print(f"Loaded {len(symbols)} total NSE stocks.")
-                    return sorted(list(symbols))
-        except Exception:
-            continue
+    # 2. Fetch live Nifty 200 directly from NSE API using browser session cookies
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Referer": "https://nseindia.com"
+    }
+    try:
+        session = requests.Session()
+        session.get("https://nseindia.com", headers=headers, timeout=10)
+        res = session.get(
+            "https://nseindia.com/api/equity-stockIndices?index=NIFTY%20200",
+            headers=headers,
+            timeout=15
+        )
+        if res.status_code == 200:
+            items = res.json().get("data", [])
+            for item in items:
+                sym = item.get("symbol", "").strip().upper()
+                if sym and sym != "NIFTY 200":
+                    symbols.add(f"{sym}.NS")
+            print(f"Dynamically loaded {len(symbols)} stocks from live NSE Nifty 200 API.")
+            if len(symbols) >= 150:
+                return sorted(list(symbols))
+    except Exception as e:
+        print(f"NSE API session note: {e}")
 
-    fallback = [
-        "RELIANCE.NS"
-    ]
-    symbols.update(fallback)
     return sorted(list(symbols))
+
 
 
 NSE_STOCKS = get_nse_universe()
