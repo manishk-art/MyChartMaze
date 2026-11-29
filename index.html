@@ -91,47 +91,64 @@
       </div>
     </div>
 
-    <!-- SECTION 1: STOCK SCREENER -->
-    <section id="sec-screener">
-      <div class="filter-bar">
-        <div class="filter-group">
-          <button onclick="filterSetup('ALL')" class="setup-btn active">All Stocks</button>
-          <button onclick="filterSetup('Stage 2 Uptrend')" class="setup-btn">Stage 2 Uptrend</button>
-          <button onclick="filterSetup('Tight Setup')" class="setup-btn">Tight Setup</button>
-          <button onclick="filterSetup('Volume Breakout')" class="setup-btn">Volume Breakout</button>
-          <button onclick="filterSetup('Near 52W High')" class="setup-btn">Near 52W High</button>
+  <!-- SECTION 1: STOCK SCREENER -->
+    <section id="sec-screener" class="space-y-4">
+      <!-- Watchlist Bar -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" id="watchlistTabs"></div>
+        <div class="flex items-center gap-2">
+          <button onclick="createWatchlist()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 text-xs font-semibold px-3 py-1.5 rounded-lg">+ New Watchlist</button>
+          <button id="deleteWlBtn" onclick="deleteCurrentWatchlist()" class="hidden bg-slate-800 hover:bg-rose-950 border border-slate-700 text-rose-400 text-xs px-3 py-1.5 rounded-lg">Delete List</button>
         </div>
-        <input id="searchInput" onkeyup="renderStocks()" type="text" placeholder="Search symbol (e.g. TRENT)..." />
       </div>
 
-      <div class="screener-grid">
-        <div class="table-wrap">
-          <table>
-            <thead>
+      <!-- Setup Filters + Search & Add to Watchlist -->
+      <div class="flex flex-wrap gap-3 items-center justify-between bg-slate-900 p-4 rounded-xl border border-slate-800">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterSetup('ALL')" class="setup-btn bg-emerald-600 px-3 py-1.5 rounded-md text-xs font-semibold">All Stocks</button>
+          <button onclick="filterSetup('Stage 2 Uptrend')" class="setup-btn bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-md text-xs font-semibold">Stage 2 Uptrend</button>
+          <button onclick="filterSetup('Tight Setup')" class="setup-btn bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-md text-xs font-semibold">Tight Setup</button>
+          <button onclick="filterSetup('Volume Breakout')" class="setup-btn bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-md text-xs font-semibold">Volume Breakout</button>
+          <button onclick="filterSetup('Near 52W High')" class="setup-btn bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-md text-xs font-semibold">Near 52W High</button>
+        </div>
+
+        <!-- Search & Add Stock Input -->
+        <div class="relative flex items-center gap-2">
+          <input id="searchInput" onkeyup="handleSearchBox()" type="text" placeholder="Search or add NSE stock..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm w-60 focus:outline-none focus:border-emerald-500" />
+          <div id="searchDropdown" class="hidden absolute top-10 left-0 w-72 max-h-60 overflow-y-auto bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 divide-y divide-slate-800"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Screener Table -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto max-h-[560px] overflow-y-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-800 text-slate-300 text-xs uppercase sticky top-0 z-10">
               <tr>
-                <th>Symbol</th>
-                <th>Close (₹)</th>
-                <th>Chg %</th>
-                <th>Rel Vol</th>
-                <th>RS vs Nifty</th>
-                <th>Setups</th>
+                <th class="p-3">Symbol (TV Link)</th>
+                <th class="p-3">Close (₹)</th>
+                <th class="p-3">Chg %</th>
+                <th class="p-3">Rel Vol</th>
+                <th class="p-3">RS vs Nifty</th>
+                <th class="p-3">Setups</th>
+                <th class="p-3 text-right">Watchlist</th>
               </tr>
             </thead>
-            <tbody id="stockTableBody"></tbody>
+            <tbody id="stockTableBody" class="divide-y divide-slate-800"></tbody>
           </table>
         </div>
 
-        <div class="card">
-          <div class="flex-between">
-            <h3 id="chartTitle" class="text-emerald" style="font-weight:700;">Stock Snapshot: RELIANCE</h3>
-            <span class="card-label">Click any row</span>
+        <!-- Embedded TradingView Chart + Full-Screen Button -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col">
+          <div class="flex justify-between items-center mb-2">
+            <h3 id="chartTitle" class="font-bold text-emerald-400">Chart: RELIANCE</h3>
+            <a id="tvExternalLink" href="https://tradingview.com" target="_blank" rel="noopener noreferrer" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-400 px-2.5 py-1 rounded-md font-medium">Open Full Chart ↗</a>
           </div>
-          <div id="snapshot_container" class="chart-box">
-            <p class="card-label">Select a stock row to inspect moving averages &amp; setup metrics.</p>
-          </div>
+          <div id="tv_chart_container" class="w-full h-[460px] rounded-lg overflow-hidden"></div>
         </div>
       </div>
     </section>
+
 
     <!-- SECTION 2: SECTOR RRG -->
     <section id="sec-rrg" class="hidden">
