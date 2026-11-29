@@ -543,17 +543,99 @@
       if (activeWatchlist !== 'Top 200 (Default)') return activeWatchlist;
       return Object.keys(watchlists).find(k => k !== 'Top 200 (Default)') || null;
     }
-    function toggleStockInWatchlist(symbol, listName) {
-      if (!listName) {
-        alert('Create a custom watchlist first using "+ New Watchlist"!');
+    async function syncCustomTickerAndRefresh(symbol) {
+      const token = localStorage.getItem('gh_pat');
+      if (!token) {
+        alert(`Added ${symbol} to watchlist! Tip: Set your GitHub Token in "My Positions & Exit Alerts" to auto-fetch live numbers for new stocks.`);
         return;
+      }
+
+      const statusEl = document.getElementById('lastUpdated');
+      statusEl.innerText = `Syncing ${symbol} & triggering live data scan (~60s)...`;
+
+      try {
+        // 1. Read current custom_tickers.json
+        const getRes = await fetch(`https://github.com{GH_OWNER}/${GH_REPO}/contents/custom_tickers.json?t=${Date.now()}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        let tickers = [];
+        let sha = null;
+        if (getRes.ok) {
+          const data = await getRes.json();
+          sha = data.sha;
+          tickers = JSON.parse(atob(data.content.replace(/\n/g, '')));
+        }
+
+        if (!tickers.includes(symbol)) {
+          tickers.push(symbol);
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(tickers, null, 2))));
+          await fetch(`https://github.com{GH_OWNER}/${GH_REPO}/contents/custom_tickers.json`, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Add custom ticker ${symbol}`,
+              content: encoded,
+              ...(sha ? { sha } : {})
+            })
+          });
+        }
+
+        // 2. Trigger GitHub Actions workflow automatically
+        await fetch(`https://github.com{GH_OWNER}/${GH_REPO}/actions/workflows/daily_scan.yml/dispatches`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ ref: 'main' })
+        });
+
+        // 3. Auto-reload market_data.json after 65 seconds
+        setTimeout(async () => {
+          const fresh = await fetch('./market_data.json?t=' + Date.now());
+          if (fresh.ok) {
+            marketData = await fresh.json();
+            document.getElementById('lastUpdated').innerText = 'Last Updated: ' + marketData.last_updated;
+            renderBreadth();
+            renderWatchlistTabs();
+            renderStocks();
+          }
+        }, 65000);
+      } catch (e) {
+        statusEl.innerText = 'Could not auto-trigger scan — check GitHub Token Actions permission.';
+      }
+    }
+
+    async function toggleStockInWatchlist(symbol, targetList = null) {
+      let listName = targetList || activeWatchlist;
+      if (listName === 'Top 200 (Default)') {
+        const customLists = Object.keys(watchlists).filter(k => k !== 'Top 200 (Default)');
+        if (!customLists.length) {
+          alert('Create a custom watchlist first using "+ New Watchlist"!');
+          return;
+        }
+        listName = customLists;
       }
       const list = watchlists[listName] || [];
       const idx = list.indexOf(symbol);
-      if (idx === -1) list.push(symbol);
-      else list.splice(idx, 1);
+      const isAdding = idx === -1;
+
+      if (isAdding) {
+        list.push(symbol);
+      } else {
+        list.splice(idx, 1);
+      }
       watchlists[listName] = list;
       saveWatchlists();
+
+      // If adding a ticker not yet in market_data.json, auto-fetch its data via GitHub Actions
+      const alreadyScanned = (marketData.stocks || []).some(s => s.symbol === symbol);
+      if (isAdding && !alreadyScanned) {
+        await syncCustomTickerAndRefresh(symbol);
+      }
     }
 
     // Search Autocomplete
