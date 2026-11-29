@@ -280,44 +280,199 @@
       document.getElementById('b-50').innerText = (b.above_50ema_pct || 0) + '%';
       document.getElementById('b-200').innerText = (b.above_200sma_pct || 0) + '%';
     }
+    
+    let watchlists = JSON.parse(localStorage.getItem('cm_watchlists') || '{"Top 200 (Default)": null, "Swing Focus": ["TRENT", "HAL", "BEL", "ZOMATO"]}');
+    let activeWatchlist = 'Top 200 (Default)';
+
+    function saveWatchlists() {
+      localStorage.setItem('cm_watchlists', JSON.stringify(watchlists));
+      renderWatchlistTabs();
+      renderStocks();
+    }
+
+    function renderWatchlistTabs() {
+      const container = document.getElementById('watchlistTabs');
+      container.innerHTML = '';
+      Object.keys(watchlists).forEach(name => {
+        const isActive = name === activeWatchlist;
+        const count = watchlists[name] === null ? (marketData.stocks || []).length : watchlists[name].length;
+        container.innerHTML += `
+          <button onclick="selectWatchlist('${name.replace(/'/g, "\\'")}')" class="${isActive ? 'bg-emerald-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'} px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+            ${name} <span class="opacity-75">(${count})</span>
+          </button>
+        `;
+      });
+      const delBtn = document.getElementById('deleteWlBtn');
+      if (activeWatchlist === 'Top 200 (Default)') {
+        delBtn.classList.add('hidden');
+      } else {
+        delBtn.classList.remove('hidden');
+      }
+    }
+
+    function selectWatchlist(name) {
+      activeWatchlist = name;
+      renderWatchlistTabs();
+      renderStocks();
+    }
+
+    function createWatchlist() {
+      const name = prompt('Enter new watchlist name (e.g., Breakout Watch, IPO Plays):');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!watchlists[clean]) {
+        watchlists[clean] = [];
+      }
+      activeWatchlist = clean;
+      saveWatchlists();
+    }
+
+    function deleteCurrentWatchlist() {
+      if (activeWatchlist === 'Top 200 (Default)') return;
+      if (confirm(`Delete watchlist "${activeWatchlist}"?`)) {
+        delete watchlists[activeWatchlist];
+        activeWatchlist = 'Top 200 (Default)';
+        saveWatchlists();
+      }
+    }
+
+    function toggleStockInWatchlist(symbol, targetList = null) {
+      let listName = targetList || activeWatchlist;
+      if (listName === 'Top 200 (Default)') {
+        const customLists = Object.keys(watchlists).filter(k => k !== 'Top 200 (Default)');
+        if (!customLists.length) {
+          alert('Create a custom watchlist first using "+ New Watchlist"!');
+          return;
+        }
+        listName = customLists[0];
+      }
+      const list = watchlists[listName] || [];
+      const idx = list.indexOf(symbol);
+      if (idx === -1) {
+        list.push(symbol);
+      } else {
+        list.splice(idx, 1);
+      }
+      watchlists[listName] = list;
+      saveWatchlists();
+    }
+
+    function handleSearchBox() {
+      const q = document.getElementById('searchInput').value.trim().toUpperCase();
+      const dropdown = document.getElementById('searchDropdown');
+      renderStocks();
+
+      if (!q) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const matches = (marketData.stocks || []).filter(s => s.symbol.includes(q)).slice(0, 8);
+      if (!matches.length) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const targetList = activeWatchlist === 'Top 200 (Default)'
+        ? (Object.keys(watchlists).find(k => k !== 'Top 200 (Default)') || null)
+        : activeWatchlist;
+
+      dropdown.innerHTML = matches.map(s => {
+        const inList = targetList && (watchlists[targetList] || []).includes(s.symbol);
+        return `
+          <div class="p-2.5 flex items-center justify-between hover:bg-slate-800 text-xs">
+            <div onclick="loadChart('${s.symbol}'); document.getElementById('searchDropdown').classList.add('hidden');" class="cursor-pointer">
+              <span class="font-bold text-white">${s.symbol}</span>
+              <span class="text-slate-400 ml-2">₹${s.close}</span>
+            </div>
+            ${targetList ? `<button onclick="toggleStockInWatchlist('${s.symbol}', '${targetList.replace(/'/g, "\\'")}'); handleSearchBox();" class="${inList ? 'bg-rose-600/30 text-rose-300' : 'bg-emerald-600 text-white'} px-2 py-1 rounded font-semibold">${inList ? 'Remove' : '+ ' + targetList}</button>` : ''}
+          </div>
+        `;
+      }).join('');
+      dropdown.classList.remove('hidden');
+    }
 
     function filterSetup(setup) {
       currentSetup = setup;
       document.querySelectorAll('.setup-btn').forEach(btn => {
-        btn.classList.remove('active');
+        btn.classList.remove('bg-emerald-600');
+        btn.classList.add('bg-slate-800');
         if (btn.innerText === setup || (setup === 'ALL' && btn.innerText === 'All Stocks')) {
-          btn.classList.add('active');
+          btn.classList.remove('bg-slate-800');
+          btn.classList.add('bg-emerald-600');
         }
       });
       renderStocks();
     }
 
     function renderStocks() {
-      const q = document.getElementById('searchInput').value.toUpperCase();
+      const q = document.getElementById('searchInput').value.trim().toUpperCase();
       const tbody = document.getElementById('stockTableBody');
       tbody.innerHTML = '';
 
+      const allowedSymbols = watchlists[activeWatchlist];
       const filtered = (marketData.stocks || []).filter(s => {
+        const matchList = allowedSymbols === null || allowedSymbols.includes(s.symbol);
         const matchText = s.symbol.includes(q);
         const matchSetup = currentSetup === 'ALL' || (s.setups && s.setups.includes(currentSetup));
-        return matchText && matchSetup;
+        return matchList && matchText && matchSetup;
       });
 
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400 text-xs">No stocks match your current watchlist or filter. Use the search bar above to add stocks!</td></tr>`;
+        return;
+      }
+
+      const targetList = activeWatchlist === 'Top 200 (Default)'
+        ? (Object.keys(watchlists).find(k => k !== 'Top 200 (Default)') || null)
+        : activeWatchlist;
+
       filtered.forEach(s => {
-        const chgColor = s.change_pct >= 0 ? 'text-emerald' : 'text-rose';
-        const badges = (s.setups || []).map(tag => `<span class="badge">${tag}</span>`).join('');
+        const chgColor = s.change_pct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const badges = (s.setups || []).map(tag => `<span class="bg-slate-800 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-xs mr-1">${tag}</span>`).join('');
+        const inTarget = targetList && (watchlists[targetList] || []).includes(s.symbol);
+        const tvUrl = `https://tradingview.com{encodeURIComponent(s.symbol)}`;
+
         tbody.innerHTML += `
-          <tr onclick="selectStock('${s.symbol}')">
-            <td style="font-weight:700;">${s.symbol}</td>
-            <td>₹${s.close}</td>
-            <td class="${chgColor}" style="font-weight:600;">${s.change_pct > 0 ? '+' : ''}${s.change_pct}%</td>
-            <td>${s.rel_vol}x</td>
-            <td class="${s.rs_vs_nifty >= 0 ? 'text-emerald' : 'text-muted'}">${s.rs_vs_nifty > 0 ? '+' : ''}${s.rs_vs_nifty}%</td>
-            <td>${badges || '<span class="text-muted">-</span>'}</td>
+          <tr onclick="loadChart('${s.symbol}')" class="hover:bg-slate-800/50 cursor-pointer transition">
+            <td class="p-3 font-bold">
+              <a href="${tvUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open ${s.symbol} chart on TradingView" class="text-white hover:text-sky-400 inline-flex items-center gap-1">
+                ${s.symbol} <span class="text-sky-400 text-xs">↗</span>
+              </a>
+            </td>
+            <td class="p-3">₹${s.close}</td>
+            <td class="p-3 ${chgColor} font-medium">${s.change_pct > 0 ? '+' : ''}${s.change_pct}%</td>
+            <td class="p-3">${s.rel_vol}x</td>
+            <td class="p-3 ${s.rs_vs_nifty >= 0 ? 'text-emerald-400' : 'text-slate-400'}">${s.rs_vs_nifty > 0 ? '+' : ''}${s.rs_vs_nifty}%</td>
+            <td class="p-3">${badges || '<span class="text-slate-500 text-xs">-</span>'}</td>
+            <td class="p-3 text-right" onclick="event.stopPropagation()">
+              ${targetList ? `<button onclick="toggleStockInWatchlist('${s.symbol}', '${targetList.replace(/'/g, "\\'")}')" class="text-xs px-2 py-1 rounded ${inTarget ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30' : 'bg-slate-800 text-emerald-400 hover:bg-slate-700'}">${inTarget ? '− Remove' : '+ Add'}</button>` : ''}
+            </td>
           </tr>
         `;
       });
     }
+
+    function loadChart(symbol) {
+      document.getElementById('chartTitle').innerText = 'Chart: ' + symbol;
+      document.getElementById('tvExternalLink').href = `https://tradingview.com{encodeURIComponent(symbol)}`;
+      document.getElementById('tv_chart_container').innerHTML = '';
+      new TradingView.widget({
+        autosize: true,
+        symbol: 'NSE:' + symbol,
+        interval: 'D',
+        timezone: 'Asia/Kolkata',
+        theme: 'dark',
+        style: '1',
+        locale: 'en',
+        enable_publishing: false,
+        hide_side_toolbar: true,
+        studies: ['MASimple@tv-basicstudies', 'MAExp@tv-basicstudies'],
+        container_id: 'tv_chart_container'
+      });
+    }
+
+
 
     function selectStock(symbol) {
       document.getElementById('chartTitle').innerText = 'Stock Snapshot: ' + symbol;
