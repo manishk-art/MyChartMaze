@@ -751,16 +751,28 @@
         });
         if (!runRes.ok) throw new Error('Workflow Trigger HTTP ' + runRes.status);
 
-        setTimeout(async () => {
-          const fresh = await fetch('./market_data.json?t=' + Date.now());
-          if (fresh.ok) {
-            marketData = await fresh.json();
-            statusEl.innerText = 'Last Updated: ' + marketData.last_updated;
-            renderBreadth();
-            renderWatchlistTabs();
-            renderStocks();
-          }
-        }, 65000);
+        // 4. Smart polling: check every 5s (up to 90s) until the new stock appears
+        let attempts = 0;
+        const poller = setInterval(async () => {
+          attempts++;
+          statusEl.innerText = 'Scanning ' + symbol + ' on GitHub... (' + (attempts * 5) + 's)';
+          try {
+            const fresh = await fetch('./market_data.json?t=' + Date.now());
+            if (fresh.ok) {
+              const newData = await fresh.json();
+              const found = (newData.stocks || []).some(s => s.symbol === symbol);
+              if (found || attempts >= 18) {
+                clearInterval(poller);
+                marketData = newData;
+                statusEl.innerText = 'Last Updated: ' + marketData.last_updated;
+                renderBreadth();
+                renderWatchlistTabs();
+                renderStocks();
+              }
+            }
+          } catch (err) {}
+        }, 5000);
+
       } catch (e) {
         statusEl.innerText = 'Sync error: ' + e.message;
       }
