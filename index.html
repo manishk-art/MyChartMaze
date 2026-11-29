@@ -732,11 +732,11 @@
               Authorization: 'Bearer ' + token,
               'Content-Type': 'application/json'
             },
-            body: JSON.stringify({
-              message: 'Add custom ticker ' + symbol,
-              content: encoded,
-              ...(sha ? { sha } : {})
-            })
+          body: JSON.stringify({
+            ref: 'main',
+            inputs: { ticker: symbol }
+          })
+
           });
           if (!putRes.ok) throw new Error('GitHub Save HTTP ' + putRes.status);
         }
