@@ -1,10 +1,10 @@
 {
-  "last_updated": "2026-11-29 12:50 UTC",
+  "last_updated": "2026-11-29 12:59 UTC",
   "market_breadth": {
-    "total_scanned": 101,
-    "above_20ema_pct": 74.3,
-    "above_50ema_pct": 74.3,
-    "above_200sma_pct": 68.3
+    "total_scanned": 102,
+    "above_20ema_pct": 74.5,
+    "above_50ema_pct": 74.5,
+    "above_200sma_pct": 67.6
   },
   "sector_rrg": [
     {
@@ -454,6 +454,19 @@
       "setups": [
         "Stage 2 Uptrend"
       ]
+    },
+    {
+      "symbol": "AMBER",
+      "close": 6769.0,
+      "change_pct": -0.84,
+      "ema10": 6661.63,
+      "ema20": 6556.04,
+      "ema50": 6641.83,
+      "sma200": 7262.23,
+      "rel_vol": 0.18,
+      "dist_52w_pct": -24.57,
+      "rs_vs_nifty": -15.12,
+      "setups": []
     },
     {
       "symbol": "AMBUJACEM",
