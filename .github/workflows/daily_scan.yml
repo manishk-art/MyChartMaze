@@ -32,4 +32,5 @@ jobs:
           git config --local user.name "GitHub Action"
           git add market_data.json
           git commit -m "Update NSE market & IPO data" || exit 0
+          git pull --rebase origin main
           git push
