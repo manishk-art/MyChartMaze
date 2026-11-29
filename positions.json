@@ -1,22 +1,6 @@
 [
   {
     "symbol": "RELIANCE",
-    "entry": 1300.0,
-    "qty": 10,
-    "rule": "EMA_20",
-    "custom_val": null
-  },
-  {
-    "symbol": "TRENT",
-    "entry": 6200.0,
-    "qty": 5,
-    "rule": "EMA_50",
-    "custom_val": null
-  }
-]
-[
-  {
-    "symbol": "RELIANCE",
     "entry": 1300,
     "qty": 10,
     "rule": "EMA_10",
