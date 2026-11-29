@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-29 09:09 UTC",
+  "last_updated": "2026-11-29 11:04 UTC",
   "market_breadth": {
     "total_scanned": 48,
     "above_20ema_pct": 81.2,
@@ -26,6 +26,18 @@
       "quadrant": "Leading"
     },
     {
+      "sector": "Nifty PSU Bank",
+      "rs_ratio": 103.05,
+      "rs_momentum": 99.73,
+      "quadrant": "Weakening"
+    },
+    {
+      "sector": "Nifty Financial Services",
+      "rs_ratio": 101.23,
+      "rs_momentum": 99.49,
+      "quadrant": "Weakening"
+    },
+    {
       "sector": "Nifty Pharma",
       "rs_ratio": 99.04,
       "rs_momentum": 99.84,
@@ -48,6 +60,30 @@
       "rs_ratio": 93.13,
       "rs_momentum": 98.72,
       "quadrant": "Lagging"
+    },
+    {
+      "sector": "Nifty Realty",
+      "rs_ratio": 103.4,
+      "rs_momentum": 102.58,
+      "quadrant": "Leading"
+    },
+    {
+      "sector": "Nifty Infra",
+      "rs_ratio": 97.62,
+      "rs_momentum": 99.27,
+      "quadrant": "Lagging"
+    },
+    {
+      "sector": "Nifty Consumption",
+      "rs_ratio": 99.28,
+      "rs_momentum": 101.06,
+      "quadrant": "Improving"
+    },
+    {
+      "sector": "Nifty PSE",
+      "rs_ratio": 93.79,
+      "rs_momentum": 100.04,
+      "quadrant": "Improving"
     }
   ],
   "stocks": [
