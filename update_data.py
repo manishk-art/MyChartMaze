@@ -42,10 +42,22 @@ SECTORS = {
     "Nifty Auto": "^CNXAUTO",
     "Nifty IT": "^CNXIT",
     "Nifty Bank": "^NSEBANK",
+    "Nifty PSU Bank": "^CNXPSUBANK",
+    "Nifty Private Bank": "NIFTY_PVT_BANK.NS",
+    "Nifty Financial Services": "NIFTY_FIN_SERVICE.NS",
     "Nifty Pharma": "^CNXPHARMA",
+    "Nifty Healthcare": "NIFTY_HEALTHCARE.NS",
     "Nifty Metal": "^CNXMETAL",
     "Nifty FMCG": "^CNXFMCG",
-    "Nifty Energy": "^CNXENERGY"
+    "Nifty Energy": "^CNXENERGY",
+    "Nifty Realty": "^CNXREALTY",
+    "Nifty Media": "^CNXMEDIA",
+    "Nifty Infra": "^CNXINFRA",
+    "Nifty Commodities": "^CNXCMDT",
+    "Nifty Consumption": "^CNXCONSUM",
+    "Nifty PSE": "^CNXPSE",
+    "Nifty Midcap 100": "NIFTY_MIDCAP_100.NS",
+    "Nifty Smallcap 100": "^CNXSC"
 }
 
 def run_screener():
