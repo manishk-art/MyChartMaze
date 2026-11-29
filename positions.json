@@ -14,3 +14,12 @@
     "custom_val": null
   }
 ]
+[
+  {
+    "symbol": "RELIANCE",
+    "entry": 1300,
+    "qty": 10,
+    "rule": "EMA_10",
+    "custom_val": 99999
+  }
+]
