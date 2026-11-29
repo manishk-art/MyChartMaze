@@ -3,21 +3,16 @@ import os
 import requests
 import yfinance as yf
 
-RAW_TOKEN = (os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
-# Automatically removes 'bot' prefix or full URL if accidentally pasted
-if "/bot" in RAW_TOKEN:
-    RAW_TOKEN = RAW_TOKEN.split("/bot")[-1].split("/")[0]
-elif RAW_TOKEN.startswith("bot"):
-    RAW_TOKEN = RAW_TOKEN[3:]
-
-BOT_TOKEN = RAW_TOKEN.strip()
+BOT_TOKEN = (os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
 CHAT_ID = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
+
 
 def send_telegram(message):
     if not BOT_TOKEN or not CHAT_ID:
         print("Telegram credentials missing.")
         return
-    url = f"https://telegram.org{BOT_TOKEN}/sendMessage"
+
+    url = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage"
     payload = {
         "chat_id": CHAT_ID,
         "text": message,
@@ -25,6 +20,7 @@ def send_telegram(message):
     }
     res = requests.post(url, json=payload, timeout=10)
     print(f"Telegram status: {res.status_code} | Response: {res.text}")
+
 
 def check_positions():
     if not os.path.exists("positions.json"):
@@ -53,6 +49,7 @@ def check_positions():
                 df.columns = df.columns.get_level_values(0)
             df = df.dropna()
             if len(df) < 20:
+                print(f"Not enough historical data for {sym}.")
                 continue
 
             close = float(df["Close"].iloc[-1])
@@ -95,9 +92,9 @@ def check_positions():
     if alerts:
         full_msg = "📊 *NSE Position Watchdog Report*\n\n" + "\n\n".join(alerts)
         send_telegram(full_msg)
-        print("Sent Telegram alerts!")
     else:
         print("All positions are above their exit levels.")
+
 
 if __name__ == "__main__":
     check_positions()
