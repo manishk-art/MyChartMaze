@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-11-30 08:47 UTC",
+  "last_updated": "2026-11-30 09:16 UTC",
   "market_breadth": {
-    "total_scanned": 103,
+    "total_scanned": 104,
     "above_20ema_pct": 82.5,
     "above_50ema_pct": 76.7,
     "above_200sma_pct": 69.9
@@ -484,6 +484,21 @@
       "dist_52w_pct": -31.41,
       "rs_vs_nifty": -12.57,
       "setups": []
+    },
+    {
+      "symbol": "ANURAS",
+      "close": 1345.8,
+      "change_pct": 1.76,
+      "ema10": 1308.7,
+      "ema20": 1269.86,
+      "ema50": 1227.68,
+      "sma200": 1255.62,
+      "rel_vol": 0.55,
+      "dist_52w_pct": -4.77,
+      "rs_vs_nifty": -0.71,
+      "setups": [
+        "Near 52W High"
+      ]
     },
     {
       "symbol": "APOLLOHOSP",
