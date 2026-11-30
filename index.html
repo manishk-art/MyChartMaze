@@ -712,16 +712,22 @@
       const apiBase = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO;
 
       try {
-        const getRes = await fetch(apiBase + '/contents/custom_tickers.json?t=' + Date.now(), {
-          headers: { Authorization: 'Bearer ' + token }
-        });
-        let tickers = [];
-        let sha = null;
-        if (getRes.ok) {
-          const data = await getRes.json();
-          sha = data.sha;
-          tickers = JSON.parse(atob(data.content.replace(/\n/g, '')));
-        }
+     // 1. Read custom_tickers.json from GitHub API (always fetch fresh SHA)
+     const getRes = await fetch(apiBase + '/contents/custom_tickers.json?ref=main&t=' + Date.now(), {
+       cache: 'no-store',
+       headers: {
+         Authorization: 'Bearer ' + token,
+         Accept: 'application/vnd.github+json'
+       }
+     });
+     let tickers = [];
+     let sha = null;
+     if (getRes.ok) {
+       const data = await getRes.json();
+       sha = data.sha;
+       tickers = JSON.parse(atob(data.content.replace(/\n/g, '')));
+     }
+
 
         if (!tickers.includes(symbol)) {
           tickers.push(symbol);
