@@ -1,9 +1,9 @@
 {
-  "last_updated": "2026-11-30 09:45 UTC",
+  "last_updated": "2026-11-30 09:53 UTC",
   "market_breadth": {
     "total_scanned": 104,
     "above_20ema_pct": 80.8,
-    "above_50ema_pct": 76.0,
+    "above_50ema_pct": 75.0,
     "above_200sma_pct": 70.2
   },
   "sector_rrg": [
@@ -169,7 +169,7 @@
     },
     {
       "sector": "Pharma",
-      "rs_ratio": 99.45,
+      "rs_ratio": 99.44,
       "rs_momentum": 97.81,
       "quadrant": "Lagging",
       "tail": [
@@ -194,14 +194,14 @@
           "y": 97.69
         },
         {
-          "x": 99.45,
+          "x": 99.44,
           "y": 97.81
         }
       ]
     },
     {
       "sector": "Metal",
-      "rs_ratio": 91.73,
+      "rs_ratio": 91.75,
       "rs_momentum": 95.52,
       "quadrant": "Lagging",
       "tail": [
@@ -226,7 +226,7 @@
           "y": 95.57
         },
         {
-          "x": 91.73,
+          "x": 91.75,
           "y": 95.52
         }
       ]
@@ -539,15 +539,15 @@
     },
     {
       "symbol": "ANURAS",
-      "close": 1353.6,
-      "change_pct": 2.35,
-      "ema10": 1310.11,
-      "ema20": 1270.61,
-      "ema50": 1227.99,
+      "close": 1353.3,
+      "change_pct": 2.33,
+      "ema10": 1310.06,
+      "ema20": 1270.58,
+      "ema50": 1227.98,
       "sma200": 1255.66,
-      "rel_vol": 0.91,
-      "dist_52w_pct": -4.22,
-      "rs_vs_nifty": -0.22,
+      "rel_vol": 0.99,
+      "dist_52w_pct": -4.24,
+      "rs_vs_nifty": -0.25,
       "setups": [
         "Near 52W High"
       ]
@@ -571,15 +571,15 @@
     },
     {
       "symbol": "APTUS",
-      "close": 184.29,
-      "change_pct": -1.86,
-      "ema10": 187.11,
-      "ema20": 189.62,
+      "close": 184.25,
+      "change_pct": -1.88,
+      "ema10": 187.1,
+      "ema20": 189.61,
       "ema50": 204.98,
       "sma200": 240.18,
-      "rel_vol": 0.29,
-      "dist_52w_pct": -39.67,
-      "rs_vs_nifty": -35.12,
+      "rel_vol": 0.31,
+      "dist_52w_pct": -39.69,
+      "rs_vs_nifty": -35.14,
       "setups": []
     },
     {
@@ -639,15 +639,15 @@
     },
     {
       "symbol": "BAJAJHLDNG",
-      "close": 12526.0,
-      "change_pct": 7.03,
-      "ema10": 11671.68,
-      "ema20": 11395.37,
-      "ema50": 11136.89,
-      "sma200": 10589.97,
-      "rel_vol": 4.11,
-      "dist_52w_pct": -1.22,
-      "rs_vs_nifty": 2.72,
+      "close": 12750.0,
+      "change_pct": 8.95,
+      "ema10": 11712.4,
+      "ema20": 11416.7,
+      "ema50": 11145.67,
+      "sma200": 10591.09,
+      "rel_vol": 4.72,
+      "dist_52w_pct": -0.04,
+      "rs_vs_nifty": 4.69,
       "setups": [
         "Stage 2 Uptrend",
         "Volume Breakout",
@@ -1081,15 +1081,15 @@
     },
     {
       "symbol": "HFCL",
-      "close": 180.29,
-      "change_pct": 4.53,
-      "ema10": 183.79,
-      "ema20": 197.41,
-      "ema50": 213.88,
+      "close": 181.05,
+      "change_pct": 4.97,
+      "ema10": 183.93,
+      "ema20": 197.48,
+      "ema50": 213.91,
       "sma200": 171.27,
-      "rel_vol": 1.12,
-      "dist_52w_pct": -36.12,
-      "rs_vs_nifty": -34.4,
+      "rel_vol": 1.2,
+      "dist_52w_pct": -35.85,
+      "rs_vs_nifty": -34.09,
       "setups": []
     },
     {
@@ -1670,15 +1670,15 @@
     },
     {
       "symbol": "TATACAP",
-      "close": 338.8,
-      "change_pct": -0.38,
-      "ema10": 344.34,
-      "ema20": 341.87,
-      "ema50": 339.6,
+      "close": 339.25,
+      "change_pct": -0.25,
+      "ema10": 344.42,
+      "ema20": 341.91,
+      "ema50": 339.62,
       "sma200": 337.63,
-      "rel_vol": 0.63,
-      "dist_52w_pct": -13.17,
-      "rs_vs_nifty": -17.7,
+      "rel_vol": 0.65,
+      "dist_52w_pct": -13.06,
+      "rs_vs_nifty": -17.58,
       "setups": []
     },
     {
@@ -1769,15 +1769,15 @@
     },
     {
       "symbol": "TMCV",
-      "close": 430.45,
-      "change_pct": 1.29,
-      "ema10": 436.13,
-      "ema20": 432.83,
-      "ema50": 429.93,
-      "sma200": 427.57,
-      "rel_vol": 1.4,
-      "dist_52w_pct": -14.48,
-      "rs_vs_nifty": -16.82,
+      "close": 429.1,
+      "change_pct": 0.98,
+      "ema10": 435.89,
+      "ema20": 432.7,
+      "ema50": 429.88,
+      "sma200": 427.56,
+      "rel_vol": 1.57,
+      "dist_52w_pct": -14.75,
+      "rs_vs_nifty": -17.11,
       "setups": []
     },
     {
@@ -1932,94 +1932,22 @@
   ],
   "ipos": [
     {
-      "company": "Integris Medtech 04 - 08 Dec",
-      "symbol": "INTEGRIS",
-      "status": "Active / Recent",
-      "open_date": "-",
-      "close_date": "-",
-      "price_band": "-",
-      "subscription_times": "-"
-    },
-    {
-      "company": "Encube Ethicals 03 - 07 Dec",
-      "symbol": "ENCUBE",
-      "status": "Active / Recent",
-      "open_date": "-",
-      "close_date": "-",
-      "price_band": "-",
-      "subscription_times": "-"
-    },
-    {
-      "company": "Swara Baby Products 02 - 04 Dec",
-      "symbol": "SWARA",
-      "status": "Active / Recent",
-      "open_date": "-",
-      "close_date": "-",
-      "price_band": "-",
-      "subscription_times": "-"
-    },
-    {
-      "company": "Monomark Engineering (India) 02 - 04 Dec",
-      "symbol": "MONOMARK",
-      "status": "Active / Recent",
-      "open_date": "-",
-      "close_date": "-",
-      "price_band": "-",
-      "subscription_times": "-"
-    },
-    {
-      "company": "Matangi Rubber 01 - 03 Dec",
-      "symbol": "MATANGI",
-      "status": "Active / Recent",
-      "open_date": "-",
-      "close_date": "-",
-      "price_band": "-",
-      "subscription_times": "-"
-    },
-    {
-      "company": "Foodlink F&B Holdings (India) CT26 - 30 Nov",
+      "company": "Foodlink F&B Holdings (India) Limited",
       "symbol": "FOODLINK",
-      "status": "Active / Recent",
-      "open_date": "-",
-      "close_date": "-",
-      "price_band": "-",
-      "subscription_times": "-"
+      "status": "Active",
+      "open_date": "26-Nov-2026",
+      "close_date": "30-Nov-2026",
+      "price_band": null,
+      "subscription_times": "1.876690463897053"
     },
     {
-      "company": "Mahanadi Coalfields 19 - 23 Nov",
-      "symbol": "MAHANADI",
-      "status": "Active / Recent",
-      "open_date": "-",
-      "close_date": "-",
-      "price_band": "-",
-      "subscription_times": "-"
-    },
-    {
-      "company": "Crystal Crop Protection 18 - 20 Nov",
-      "symbol": "CRYSTAL",
-      "status": "Active / Recent",
-      "open_date": "-",
-      "close_date": "-",
-      "price_band": "-",
-      "subscription_times": "-"
-    },
-    {
-      "company": "Bombay Coated & Special Steels 29 Oct - 02 Nov",
-      "symbol": "BOMBAY",
-      "status": "Active / Recent",
-      "open_date": "-",
-      "close_date": "-",
-      "price_band": "-",
-      "subscription_times": "-"
-    },
-    {
-      "company": "M.K.Sons Fine Jewels 28 - 30 Oct",
-      "symbol": "M.K.SONS",
-      "status": "Active / Recent",
-      "open_date": "-",
-      "close_date": "-",
-      "price_band": "-",
-      "subscription_times": "-"
+      "company": "Airpro Technology India Limited",
+      "symbol": "AIRPRO",
+      "status": "Active",
+      "open_date": "27-Nov-2026",
+      "close_date": "01-Dec-2026",
+      "price_band": null,
+      "subscription_times": "0.97"
     }
   ]
 }
