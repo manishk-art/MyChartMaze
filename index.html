@@ -744,7 +744,11 @@
           })
 
           });
-          if (!putRes.ok) throw new Error('GitHub Save HTTP ' + putRes.status);
+          if (!putRes.ok) {
+            const errJson = await putRes.json().catch(() => ({}));
+            throw new Error('Save HTTP ' + putRes.status + ': ' + (errJson.message || 'Unknown') + ' (GET was ' + getRes.status + ')');
+          }
+
         }
 
         const runRes = await fetch(apiBase + '/actions/workflows/daily_scan.yml/dispatches', {
