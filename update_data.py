@@ -218,69 +218,79 @@ def run_screener():
 
 
 def fetch_ipos():
-    """Fetches current, upcoming, and recent Indian IPOs from cloud-friendly public sources."""
+    """Fetches live, upcoming, and recent Indian IPOs from cloud-friendly public sources."""
     print("Fetching Indian IPO data...")
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/html, */*"
     }
     ipos = []
 
-    # Source 1: Chittorgarh Mainboard & SME IPO Dashboard (full path preserved)
+    # Source 1: InvestorGain Live IPO & GMP Report (HTML table)
     try:
-        ipo_base = "https://www.chittorgarh.com/report/"
-        url = ipo_base + "ipo-in-india-list-main-board-sme/82/"
-        res = requests.get(url, headers=headers, timeout=15)
+        ig_url = "https://www.investorgain.com/report/ipo-gmp-live/331/"
+        res = requests.get(ig_url, headers=headers, timeout=15)
         if res.status_code == 200:
             tables = pd.read_html(io.StringIO(res.text))
             for tbl in tables:
                 cols = [str(c).lower() for c in tbl.columns]
-                if any("company" in c or "issuer" in c for c in cols):
-                    name_col = next(c for c in tbl.columns if "company" in str(c).lower() or "issuer" in str(c).lower())
+                if any("ipo" in c or "name" in c for c in cols):
+                    name_col = next(c for c in tbl.columns if "ipo" in str(c).lower() or "name" in str(c).lower())
+                    price_col = next((c for c in tbl.columns if "price" in str(c).lower()), None)
+                    gmp_col = next((c for c in tbl.columns if "gmp" in str(c).lower()), None)
                     open_col = next((c for c in tbl.columns if "open" in str(c).lower()), None)
                     close_col = next((c for c in tbl.columns if "close" in str(c).lower()), None)
-                    price_col = next((c for c in tbl.columns if "price" in str(c).lower()), None)
+                    sub_col = next((c for c in tbl.columns if "sub" in str(c).lower()), None)
 
-                    for _, row in tbl.head(15).iterrows():
+                    for _, row in tbl.head(20).iterrows():
                         comp = str(row[name_col]).strip()
                         if not comp or comp.lower() == "nan":
                             continue
+                        price = str(row[price_col]).strip() if price_col else "-"
+                        gmp = str(row[gmp_col]).strip() if gmp_col else "-"
                         open_dt = str(row[open_col]).strip() if open_col else "-"
                         close_dt = str(row[close_col]).strip() if close_col else "-"
-                        price = str(row[price_col]).strip() if price_col else "-"
+                        sub_val = str(row[sub_col]).strip() if sub_col else gmp
 
                         ipos.append({
                             "company": comp,
-                            "symbol": comp.split()[0].upper()[:12],
-                            "status": "Active / Recent",
+                            "symbol": "".join(ch for ch in comp.split().upper() if ch.isalnum())[:12],
+                            "status": "Open / Upcoming",
                             "open_date": open_dt if open_dt != "nan" else "-",
                             "close_date": close_dt if close_dt != "nan" else "-",
                             "price_band": price if price != "nan" else "TBA",
-                            "subscription_times": "-"
+                            "subscription_times": sub_val if sub_val != "nan" else "-"
                         })
                     if ipos:
-                        print(f"Loaded {len(ipos)} Indian IPOs.")
+                        print(f"Loaded {len(ipos)} Indian IPOs from InvestorGain.")
                         return ipos
     except Exception as e:
         print(f"IPO source 1 note: {e}")
 
-    # Fallback: NSE API
+    # Source 2: Chittorgarh WebNew JSON Feed
     try:
-        session = requests.Session()
-        session.get("https://www.nseindia.com", headers=headers, timeout=10)
-        res = session.get("https://www.nseindia.com/api/ipo-current-issue", headers=headers, timeout=10)
+        cg_url = "https://chittorgarh.com"
+        res = requests.get(cg_url, headers=headers, timeout=15)
         if res.status_code == 200:
-            for item in res.json():
+            rows = res.json().get("reportTableData", [])
+            for r in rows[:20]:
+                comp = str(r.get("Company", "")).replace("<a ", "").split(">")[-1].replace("</a", "").strip()
+                if not comp:
+                    continue
                 ipos.append({
-                    "company": item.get("companyName"),
-                    "symbol": item.get("symbol"),
-                    "status": item.get("status"),
-                    "open_date": item.get("issueStartDate"),
-                    "close_date": item.get("issueEndDate"),
-                    "price_band": item.get("priceBand"),
-                    "subscription_times": item.get("noOfTime")
+                    "company": comp,
+                    "symbol": "".join(ch for ch in comp.split().upper() if ch.isalnum())[:12],
+                    "status": "Active / Recent",
+                    "open_date": str(r.get("Opening Date", "-")),
+                    "close_date": str(r.get("Closing Date", "-")),
+                    "price_band": str(r.get("Issue Price (Rs.)", "TBA")),
+                    "subscription_times": str(r.get("Issue Amount (Rs.cr.)", "-"))
                 })
+            if ipos:
+                print(f"Loaded {len(ipos)} Indian IPOs from Chittorgarh API.")
+                return ipos
     except Exception as e:
-        print(f"NSE IPO fallback note: {e}")
+        print(f"IPO source 2 note: {e}")
 
     return ipos
 
