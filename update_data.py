@@ -76,7 +76,7 @@ SECTORS = {
 
 def run_screener():
     print(f"Downloading NSE data for {len(NSE_STOCKS)} stocks...")
-    nifty = yf.download("^NSEI", period="1y", progress=False)
+    nifty = yf.download("^NSEI", period="2y", progress=False)
     if isinstance(nifty.columns, pd.MultiIndex):
         nifty.columns = nifty.columns.get_level_values(0)
     nifty = nifty.dropna()
@@ -153,27 +153,41 @@ def run_screener():
         "above_200sma_pct": round((above_200 / valid_count) * 100, 1) if valid_count else 0,
     }
 
+    # Sector Rotation metrics (Weekly Double-Smoothed JdK RRG for smooth clockwise arcs)
+    
     sector_rrg = []
+    nifty_weekly = nifty["Close"].resample("W-FRI").last().dropna()
+
     for name, sym in SECTORS.items():
         try:
-            sdf = yf.download(sym, period="1y", progress=False)
+            sdf = yf.download(sym, period="2y", progress=False)
             if isinstance(sdf.columns, pd.MultiIndex):
                 sdf.columns = sdf.columns.get_level_values(0)
             sdf = sdf.dropna()
-            common_idx = sdf.index.intersection(nifty.index)
-            sdf = sdf.loc[common_idx]
-            ndf = nifty.loc[common_idx]
-            if len(sdf) < 70:
+            sec_weekly = sdf["Close"].resample("W-FRI").last().dropna()
+
+            common_idx = sec_weekly.index.intersection(nifty_weekly.index)
+            sec_w = sec_weekly.loc[common_idx]
+            nif_w = nifty_weekly.loc[common_idx]
+            if len(sec_w) < 30:
                 continue
 
-            rs_line = (sdf["Close"] / ndf["Close"]) * 100
-            rs_ratio_series = (rs_line / rs_line.rolling(50).mean()) * 100
-            rs_mom_series = (rs_ratio_series / rs_ratio_series.shift(10)) * 100
+            # 1. Normalized Relative Strength Line
+            rs_line = (sec_w / nif_w) * 100
 
+            # 2. Double-smoothed RS-Ratio (Trend)
+            rs_ratio_raw = (rs_line / rs_line.rolling(12).mean()) * 100
+            rs_ratio_smooth = rs_ratio_raw.ewm(span=6, adjust=False).mean()
+
+            # 3. Double-smoothed RS-Momentum (Rate of change of RS-Ratio)
+            rs_mom_raw = (rs_ratio_smooth / rs_ratio_smooth.shift(4)) * 100
+            rs_mom_smooth = rs_mom_raw.ewm(span=5, adjust=False).mean()
+
+            # Sample last 6 weekly points for smooth, rounded rotation tails
             tail = []
-            for offset in [-20, -15, -10, -5, -1]:
-                r_val = float(rs_ratio_series.iloc[offset])
-                m_val = float(rs_mom_series.iloc[offset])
+            for offset in [-6, -5, -4, -3, -2, -1]:
+                r_val = float(rs_ratio_smooth.iloc[offset])
+                m_val = float(rs_mom_smooth.iloc[offset])
                 if not (np.isnan(r_val) or np.isnan(m_val)):
                     tail.append({
                         "x": round(r_val, 2),
