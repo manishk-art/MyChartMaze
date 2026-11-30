@@ -219,9 +219,51 @@ def run_screener():
 
 
 def fetch_ipos():
-    print("Fetching NSE IPO data...")
-    headers = {"User-Agent": "Mozilla/5.0"}
+    """Fetches current, upcoming, and recent Indian IPOs from cloud-friendly public sources."""
+    print("Fetching Indian IPO data...")
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    }
     ipos = []
+
+    # Source 1: Chittorgarh Mainboard IPO Dashboard (never blocks GitHub Actions)
+    try:
+        url = "https://chittorgarh.com"
+        res = requests.get(url, headers=headers, timeout=15)
+        if res.status_code == 200:
+            tables = pd.read_html(io.StringIO(res.text))
+            for tbl in tables:
+                cols = [str(c).lower() for c in tbl.columns]
+                if any("company" in c or "issuer" in c for c in cols):
+                    name_col = next(c for c in tbl.columns if "company" in str(c).lower() or "issuer" in str(c).lower())
+                    open_col = next((c for c in tbl.columns if "open" in str(c).lower()), None)
+                    close_col = next((c for c in tbl.columns if "close" in str(c).lower()), None)
+                    price_col = next((c for c in tbl.columns if "price" in str(c).lower()), None)
+
+                    for _, row in tbl.head(15).iterrows():
+                        comp = str(row[name_col]).strip()
+                        if not comp or comp.lower() == "nan":
+                            continue
+                        open_dt = str(row[open_col]).strip() if open_col else "-"
+                        close_dt = str(row[close_col]).strip() if close_col else "-"
+                        price = str(row[price_col]).strip() if price_col else "-"
+
+                        ipos.append({
+                            "company": comp,
+                            "symbol": comp.split()[0].upper()[:12],
+                            "status": "Active / Recent",
+                            "open_date": open_dt if open_dt != "nan" else "-",
+                            "close_date": close_dt if close_dt != "nan" else "-",
+                            "price_band": price if price != "nan" else "TBA",
+                            "subscription_times": "-"
+                        })
+                    if ipos:
+                        print(f"Loaded {len(ipos)} Indian IPOs.")
+                        return ipos
+    except Exception as e:
+        print(f"IPO source 1 note: {e}")
+
+    # Fallback: NSE API (works if run locally from an Indian IP)
     try:
         session = requests.Session()
         session.get("https://nseindia.com", headers=headers, timeout=10)
@@ -238,7 +280,8 @@ def fetch_ipos():
                     "subscription_times": item.get("noOfTime")
                 })
     except Exception as e:
-        print(f"NSE IPO fetch note: {e}")
+        print(f"NSE IPO fallback note: {e}")
+
     return ipos
 
 
