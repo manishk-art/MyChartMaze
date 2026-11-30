@@ -1,9 +1,1 @@
-[
-  {
-    "symbol": "RELIANCE",
-    "entry": 1500,
-    "qty": 10,
-    "rule": "HARD_SL",
-    "custom_val": 99999
-  }
-]
+[]
