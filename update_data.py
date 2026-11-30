@@ -24,11 +24,12 @@ def get_nse_universe():
             print(f"Note reading custom_tickers.json: {e}")
 
     # 2. Fetch live Nifty 50 & Nifty Next 50 (Top 100 NSE bluechips) from Wikipedia
+    wiki_base = "https://en.wikipedia.org/wiki/"
     wiki_urls = [
-        "https://wikipedia.org/wiki/NIFTY_50",
-        "https://wikipedia.org/wiki/NIFTY_Next_50"
+        wiki_base + "NIFTY_50",
+        wiki_base + "NIFTY_Next_50"
     ]
-    headers = {"User-Agent": "Mozilla/5.0"}
+    headers = {"User-Agent": "MyChartMazeBot/1.0"}
     for url in wiki_urls:
         try:
             res = requests.get(url, headers=headers, timeout=15)
@@ -46,7 +47,6 @@ def get_nse_universe():
 
     print(f"Dynamically loaded {len(symbols)} stocks.")
     return sorted(list(symbols))
-
 
 
 NSE_STOCKS = get_nse_universe()
@@ -154,7 +154,6 @@ def run_screener():
     }
 
     # Sector Rotation metrics (Weekly Double-Smoothed JdK RRG for smooth clockwise arcs)
-    
     sector_rrg = []
     nifty_weekly = nifty["Close"].resample("W-FRI").last().dropna()
 
@@ -226,9 +225,10 @@ def fetch_ipos():
     }
     ipos = []
 
-    # Source 1: Chittorgarh Mainboard IPO Dashboard (never blocks GitHub Actions)
+    # Source 1: Chittorgarh Mainboard & SME IPO Dashboard (full path preserved)
     try:
-        url = "https://chittorgarh.com"
+        ipo_base = "https://www.chittorgarh.com/report/"
+        url = ipo_base + "ipo-in-india-list-main-board-sme/82/"
         res = requests.get(url, headers=headers, timeout=15)
         if res.status_code == 200:
             tables = pd.read_html(io.StringIO(res.text))
@@ -263,11 +263,11 @@ def fetch_ipos():
     except Exception as e:
         print(f"IPO source 1 note: {e}")
 
-    # Fallback: NSE API (works if run locally from an Indian IP)
+    # Fallback: NSE API
     try:
         session = requests.Session()
-        session.get("https://nseindia.com", headers=headers, timeout=10)
-        res = session.get("https://nseindia.com/api/ipo-current-issue", headers=headers, timeout=10)
+        session.get("https://www.nseindia.com", headers=headers, timeout=10)
+        res = session.get("https://www.nseindia.com/api/ipo-current-issue", headers=headers, timeout=10)
         if res.status_code == 200:
             for item in res.json():
                 ipos.append({
@@ -385,4 +385,3 @@ if __name__ == "__main__":
         with open("market_data.json", "w") as f:
             json.dump(output, f, indent=2)
         print(f"Saved market_data.json with {len(stocks)} stocks and {len(sectors)} sectors!")
-
